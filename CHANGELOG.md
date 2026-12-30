@@ -2,6 +2,51 @@
 
 All notable changes to Quill Sync are documented here.
 
+## [Unreleased] - 2026-12-30 (sessions: fixed site, date and trapping method)
+
+### Added
+
+- Trapping method, chosen per session from a fixed list: Mist net, Potter trap, Nestbox.
+- Site Name is chosen from a fixed list of the lab's sites, with "Other" to type a new one.
+- The Entry tab is blocked until a session with a site and a trapping method has been started, and shows a "No session started" message with a button to the Session tab.
+- A reference line above the entry form showing the current session's site, trapping method and date; the header shows them too.
+- A Remove button on stored sessions that hold no entry records.
+- A "Save ring series" button on the Ring Series Shortcut card.
+
+### Changed
+
+- Site, date and trapping method are required to create a session and are fixed once it is created. They can no longer be edited, per session or per bird.
+- The Session tab is reorganised: a read-only Current Session summary, a separate Start a New Session form, and the Stored Sessions list with the current session clearly marked.
+- The export's `location` column (column 2) now holds the session's site name, matching the lab's existing records (for example `rabbitEnclosure`). It previously held a free-text per-bird location.
+- The export's `site` column is replaced, in the same position, by `trappingMethod`.
+
+### Removed
+
+- "Default Location" on the Session tab and the free-text per-bird Location field on the Entry tab.
+- The "Save Session" button, and editing of site and date on an existing session.
+- The automatic blank session at first launch.
+
+### Notes
+
+- Entries saved by earlier versions export their stored site name as `location` and a blank `trappingMethod`. Sessions from earlier versions that have no trapping method cannot take new entries; start a new session instead.
+
+## [Unreleased] - 2026-12-30 (edit entries and third slot)
+
+Closes #5.
+
+### Added
+
+- Edit a saved entry from the Records tab. The fields open in the record view, separately from the Entry tab. Save changes overwrites the entry in place, keeping its date, time and session; Cancel edit discards the changes.
+- A backup CSV named `entry_edit_YYYY-MM-DD-HH-MM-SS.csv` is downloaded for each edit.
+- An edited entry is checked against what was known when it was caught (the imported table and earlier entries), with the same required fields as a new entry.
+- After an edit or a delete, other stored entries for the same ring are re-checked and their status updated.
+- An optional third bird slot, R3, shown with "＋ R3" on the toggle bar and hidden with "－ R3". It cannot be hidden while it holds an unsaved bird, and the choice is remembered on the device. It uses a neutral colour that stays distinct from the blue and orange of R1 and R2 for colour-blind users.
+
+### Not changed
+
+- The ring series still advances on every save. Making it advance only for new rings from the matching series is held for the ring series work in #2.
+- No "+ New Entry" button was added: the form already clears and is ready after each save.
+
 ## [Unreleased] - 2026-12-30 (same-day retraps and learning from entries)
 
 Closes #3.
