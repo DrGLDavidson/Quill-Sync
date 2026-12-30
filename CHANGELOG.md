@@ -2,6 +2,34 @@
 
 All notable changes to Quill Sync are documented here.
 
+## [Unreleased] - 2026-12-30
+
+### Added
+
+- Save is greyed out until the required fields are complete: initials, species, ring type, ring number, age, sex, sexing method (when sex is M or F), wing, weight and fecal sample, plus PIT tag and PIT type for `GRETI` and `BLUTI`. A yellow warning line above the button lists what is still needed.
+- "Missed" option for wing, weight, PIT tag and PIT type, for birds that escape or are released before the data is taken. Stored and exported as `Missed`.
+- "Could not tag" option for PIT type, stored and exported as `Could not tag` in both PIT columns.
+- Same Day Retraps (SDRs) count in session statistics: each repeat capture of a ring number within the session counts once.
+- Fecal sample codes: X (none), N (neat), R (RNA Shield), G (glycerol).
+- Daylight theme (dark text on light surfaces) for bright outdoor conditions, switched with a ☀ / ☾ button in the header. The choice is remembered on the device; dark remains the default.
+
+### Changed
+
+- The Save button is the same colour for both slots and reads "Save R1" or "Save R2".
+- Ring Type starts blank and must be chosen (previously defaulted to N).
+- Initials return to blank after every save and must be chosen for each bird.
+- PIT Tagged in statistics, and the PIT tag held for an individual, ignore Missed and Could not tag.
+- Main tabs are larger, bold and in capitals.
+- Export CSV and Refresh on the Records tab are now coloured (green and blue) so they stand out from the background.
+- Status colours (OK, warning, error) changed in both themes to stay distinguishable with red-green colour blindness: teal for OK, yellow or amber for warnings, red or crimson for errors.
+- Status is no longer shown by colour alone: the Records list shows ✓, ⚠ or ⛔ in place of a coloured dot, and field flags and status messages carry the same symbols.
+- README updated for all of the above.
+
+### Removed
+
+- "Assign to toggle bar" on the Session tab. R1 and R2 are now two bird slots; the ringer is chosen per bird.
+- Fecal sample options Y (yes) and N (no). Entries saved earlier keep their stored value; `N` now means neat.
+
 ## [Unreleased] - 2026-12-29
 
 ### Added
