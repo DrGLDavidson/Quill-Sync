@@ -2,6 +2,36 @@
 
 All notable changes to Quill Sync are documented here.
 
+## [Unreleased] - 2026-12-30 (individuals import and age checking)
+
+### Fixed
+
+- Retrap age checking now follows the BTO age code definitions and matches `estimate_hatch_year()` in `build_individuals_table.py`. Previously the app treated codes 4, 5 and 6 as "hatched this year", so it accepted impossible ages and suggested wrong ones. Closes #6.
+- The individuals import silently dropped `n_records`, `ring_type_first`, `hatch_year` and `hatch_year_exact` because the column names did not match, which switched off age checking for every imported bird.
+- The "Generated …" footer line and the row with ring number `NA` were imported as birds.
+- Age code 3J no longer loses its hatch year.
+
+### Added
+
+- The import reads the columns of `build_individuals_table.py` as written, including `hatch_year` values of the form `before 2023`.
+- A second import for the `nestlings_never_resighted` sheet, so nestlings are known the first time they are retrapped.
+- An import report: birds imported, how many were replaced, rows skipped and why, and any expected column not found.
+- Seasonal age warnings on every entry, including new birds and retraps not in the individuals table: age 4 from January to May, age 6 from September to December, and a moult check for a 4 or a 6 from June to August ("Check the moult status. Are you sure this bird is a 4 and not a 6?").
+- A warning on any entry aged 5 and dated July to December: "Are you certain this bird was hatched last calendar year?" From October it adds that a 5 is highly unusual, as the complete moult is normally over.
+- A warning when a retrapped bird is marked with a sex or species conflict in the imported table, showing the conflict details.
+
+### Removed
+
+- Age codes 7, 8 and 9 from the age dropdown, and the warning that went with them. Codes above 6 are not used for passerines in the field.
+
+### Changed
+
+- Each import now replaces everything previously imported from that sheet, instead of merging.
+- Retrap age rule: age is scored from plumage, so the app only rejects an age that is impossible for the bird's known hatch year or not used at that time of year. January to May: 5 for a bird hatched last year, 6 for older birds. June to August is a transition in which 4, 5 and 6 are accepted, because birds finish moulting at different times. September to December: 4 for any bird not hatched that year, 5 allowed with a warning for a bird that could have hatched last year, and never 6.
+- A sexing method of G (guess) no longer raises a sex mismatch, and a guessed sex is not taken as a bird's sex when the bird is known only from entry records.
+- PIT tags are converted to upper case on import.
+- README: Individuals Database and Age Code Logic sections rewritten; validation table updated.
+
 ## [Unreleased] - 2026-12-30
 
 ### Added
