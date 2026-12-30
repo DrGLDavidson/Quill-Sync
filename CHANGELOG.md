@@ -2,6 +2,43 @@
 
 All notable changes to Quill Sync are documented here.
 
+## [Unreleased] - 2026-12-29
+
+### Added
+
+- A **Data** tab showing everything stored on the device across all sessions: a data summary (sessions, entry records, individuals, date range, reference data counts, storage used), in-app definitions, the individuals import, and the Danger Zone.
+- In-app definitions of the three data types: Entry Records, Session Records and Reference Data (imported individuals, species reference list, ringer list).
+- Danger Zone actions: Clear Entry Records (all sessions), Clear Session Records (blocked while entry records remain), Clear Reference Data, and Reset All.
+- A confirmation dialog for every destructive action, stating what will be deleted and that it cannot be undone. Reset All requires typing `RESET`.
+- Success or failure feedback after each destructive action.
+- A heading on the Records tab showing the selected session ID and its entry record count.
+- Sessions are now one visit to one site on one date, with IDs such as `Session_2026-12-01_Wicken-Fen`, so two sites can be worked on the same date.
+- A Stored Sessions list on the Session tab: tap a session to make it the current session.
+- A New Session form (site, date, default location). New sessions start blank.
+- A warning before switching or starting a session while an entry is in progress.
+- "Export started. Check the file is in Downloads." message after Export CSV.
+- Deleting a single entry record now needs two separate warnings, each with its own tap.
+- A "Clear this session's entries" button on the Records tab, with the same two warnings.
+- A warning on the Danger Zone and on every deletion: do not delete entries or sessions until an updated individuals table has been imported.
+
+### Changed
+
+- Tab order is now Entry, Records, Session, Data. The tabs sit directly below the header.
+- The Ringer 1 / Ringer 2 toggle bar now sits below the tabs and is shown only on the Entry tab. In-progress entries for both ringers are still held when switching to another tab and back.
+- The Individuals tab has been merged into the Data tab. The individuals list is hidden by default behind a Show individuals button.
+- The Danger Zone has moved from the Session tab to the Data tab.
+- The `sessionId` column in exported CSVs now holds the full session ID (date and site) instead of the date alone. The `date` and `site` columns are unchanged.
+- Site name and session date are locked once a session has entry records; they remain editable before the first entry.
+- Sessions and entry records saved by earlier versions are converted automatically, using each entry's own date and site.
+- Session saves and export feedback use in-app messages instead of browser alerts.
+- Export CSV with no entry records in the current session now shows a message instead of downloading an empty file.
+- README updated for all of the above, and corrected: 53 default species (previously stated 46), with the species list matching the app.
+
+### Removed
+
+- Choosing a session by changing the Session Date picker; sessions are now chosen from the Stored Sessions list.
+- The old Clear Records and Reset All buttons on the Session tab and the Clear Imported button. Their functions are covered by the Danger Zone and the Records tab.
+
 ## [Unreleased] - 2026-09-27
 
 ### Added
