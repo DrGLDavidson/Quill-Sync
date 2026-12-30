@@ -40,7 +40,8 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 - **BTO EURING age code validation** — biologically impossible age codes flagged on retraps based on estimated hatch year and calendar year elapsed
 - **Individuals database** — import your existing individuals table from a CSV, or build it live from session records; retrap birds cross-checked automatically against history
 - **PIT tag barcode scanning** — rear camera scanner reads Code 128 barcodes directly into the PIT tag field; manual entry always available
-- **Dual entry mode (R1 / R2)** — two simultaneous in-progress entries, toggled from a bar below the tabs on the Entry tab; each bird's data is held while the scribe switches between them
+- **Bird slots (R1, R2 and an optional R3)** — up to three in-progress entries at once, toggled from a bar below the tabs on the Entry tab; each bird's data is held while the scribe switches between them
+- **Edit saved entries** — correct a saved entry from the Records tab; the entry is overwritten in place and re-checked
 - **Required fields** — Save stays greyed out until the required fields are complete, and lists what is still needed
 - **Ring series shortcut** — set a prefix and last number used; the app auto-increments on each save
 - **Offline-first** — no internet connection required after first load; all data stored in browser localStorage
@@ -56,7 +57,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 2. **Copy it to your tablet** (via USB, email, cloud sync, or any file transfer method)
 3. **Open it in Chrome or Safari** — tap the file in your file manager, or open your browser and navigate to the file
 4. **Optional: add to home screen** — in Chrome tap ⋮ → *Add to Home screen*; in Safari tap Share → *Add to Home Screen*. This gives a full-screen, app-like experience
-5. **Set up your session** — tap the Session tab, tap **＋ New Session** and enter your site name, date, and default location; add your ringers; set your ring series prefix and last number; tap **Save Session**
+5. **Start your session** — tap the Session tab, tap **＋ New Session**, choose your site name, date and trapping method, and tap **Create session**; add your ringers; set your ring series prefix and last number
 6. **Import your individuals database** (if you have one) — see [Individuals Database](#individuals-database)
 7. **Start entering birds** on the Entry tab
 
@@ -68,24 +69,33 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 
 ### Session Setup (do this before going to the field)
 
-On the **Session tab**:
+A session is **one visit to one site on one date, with one trapping method**. Birds cannot be entered until a session has been started: until then the Entry tab shows "No session started" with a button to the Session tab.
 
-| Field | What to enter |
+**Start a session** on the Session tab under **Start a New Session**. All three fields are required:
+
+| Field | What to choose |
 |---|---|
-| Site Name | Your ringing station name — appears in exports |
-| Session Date | Pre-populated with today; change if needed. With Site Name, forms the session ID |
-| Default Location | e.g. "Mist nets, south ride" — pre-fills each entry's Location field |
+| Site Name | From a list of the lab's sites (`rabbitEnclosure`, `greenhouse`, `blackdalePlantation`, `universityWoods`, `UEAWoods`, `newWoods`, `universityCampus`, `earlhamHall`, `charterWoods`, `m_woods`, `m_village`), or **Other** to type a new one. Exported as the `location` column |
+| Session Date | Pre-populated with today; change if needed |
+| Trapping method | Mist net, Potter trap or Nestbox. Exported as the `trappingMethod` column |
+
+Tap **Create session**. The session ID combines the date and the site, for example `Session_2026-12-01_rabbitEnclosure`.
+
+**Site, date and trapping method are fixed once the session is created.** They are recorded with every bird saved in that session and cannot be edited, per session or per bird. To use a different site, date or trapping method, start a new session. If you move to a different site on the same day, start a new session for it.
+
+The Session tab then shows:
+
+- **Current Session** — a read-only summary of the session the Entry tab is using: its ID, site, date, trapping method and number of entry records.
+- **Stored Sessions** — every session on the device. The current one is outlined and marked "✓ Current session". Tap another to make it current; the Entry, Records and Statistics views all follow the current session. If an entry is in progress, you are warned that switching will discard it. A session with no entry records has a **Remove** button, for one created by mistake.
+
+Also on the Session tab:
+
+| Card | What to do |
+|---|---|
 | Ringers Today | Add each ringer's initials and name |
-| Ring Prefix | The letter prefix of your current ring series, e.g. `A` |
-| Last Number Used | The last ring number from your previous session |
+| Ring Series Shortcut | Enter the prefix and last number used, then tap **Save ring series**. It is kept with the current session |
 
-A session is **one visit to one site on one date**. Its ID combines the date and the site, for example `Session_2026-12-01_Wicken-Fen` (spaces in the site name become hyphens). If you move to a different site on the same day, start a new session for it.
-
-- **Start a session:** under **Stored Sessions**, tap **＋ New Session**, enter the site name, date and default location, and tap **Create session**. A new session starts blank: set the ring series for it. If a session with that date and site already exists, it is made the current session instead.
-- **Switch session:** tap any session in the **Stored Sessions** list to make it the current session. The Entry, Records and Statistics views all follow the current session. If an entry is in progress, you are warned that switching will discard it.
-- **Editing site or date:** both can be edited until the first entry is saved in that session. After that they are locked, so that typing a new site cannot relabel birds already entered. Default location, ringers and ring series can be changed at any time; tap **Save Session** to keep changes.
-
-The Entry tab uses separate Date and Time fields. The date is the active session date, and the time comes from the device's local clock. Both work without an internet connection.
+The Entry tab shows the current session's site, trapping method and date on a line above the form, and the header shows them too. The Entry tab uses separate Date and Time fields: the date is the session date, and the time comes from the device's local clock. Both work without an internet connection.
 
 ### Entering a Bird
 
@@ -104,14 +114,13 @@ Fields appear in the order a ringer typically works through a bird in the hand:
 11. **Wing** — length in mm; validated against species range
 12. **Weight** — in grams; validated against species range
 13. **Fecal Sample** — X (none), N (neat), R (RNA Shield) or G (glycerol)
-14. **Location** — pre-filled from session default; edit for individual net/trap
-15. **Comment** — free text
+14. **Comment** — free text
 
 Wing and Weight each have a small dropdown beneath them: leave it on **Measured** and type the value, or choose **Missed** if the bird escaped or was released before the measurement was taken.
 
 ### Saving
 
-The Save button reads **Save R1** or **Save R2**, matching the selected slot, and is the same colour for both. It stays greyed out until all required fields are complete, and a yellow warning line above it lists what is still needed, for example "⚠ Needs: age, wing".
+The Save button reads **Save R1**, **Save R2** or **Save R3**, matching the selected slot, and is the same colour for both. It stays greyed out until all required fields are complete, and a yellow warning line above it lists what is still needed, for example "⚠ Needs: age, wing".
 
 | Required field | Notes |
 |---|---|
@@ -170,7 +179,7 @@ The following fields are recorded per bird, and exported in this column order:
 | Field | Description |
 |---|---|
 | `sessionId` | Session ID, combining date and site, e.g. `Session_2026-12-01_Wicken-Fen` |
-| `location` | Net, trap, or area within site |
+| `location` | Site name from the session, e.g. `rabbitEnclosure` |
 | `date` | Date of capture (YYYY-MM-DD) |
 | `species` | BTO species code |
 | `ringNo` | BTO ring number |
@@ -186,7 +195,7 @@ The following fields are recorded per bird, and exported in this column order:
 | `pittagNo` | PIT tag identifier (hex, capitalised), or `Missed` / `Could not tag` |
 | `pitType` | N / R / `Missed` / `Could not tag` |
 | `comment` | Free text |
-| `site` | Site name from session settings |
+| `trappingMethod` | Mist net / Potter trap / Nestbox, from the session |
 | `savedAt` | Full ISO 8601 timestamp of when record was saved |
 | `flagged` | ERROR / WARN / blank — validation status at time of saving |
 
@@ -208,7 +217,7 @@ Quill Sync stores three types of data, and uses these names throughout the app:
 | Type | Definition |
 |---|---|
 | **Entry Records** | One per bird handled: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session |
-| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date, default location and ring series shortcut. A session groups its entry records |
+| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date, trapping method and ring series shortcut. A session groups its entry records |
 | **Reference Data** | Shared across all sessions: imported individuals, the species reference list and the ringer list |
 
 ---
@@ -306,6 +315,17 @@ All destructive actions that affect every session live in the Danger Zone at the
 | Reset All | Entry records, session records and reference data. You must type `RESET` to confirm | Nothing |
 
 After session records are cleared, a blank session for today's date is started.
+
+### Editing an entry
+
+Tap an entry on the Records tab, then **Edit**. The entry's fields open for editing there, separately from the Entry tab, so a bird in progress on the Entry tab is not disturbed.
+
+- All the bird's details can be changed. The date, time, site and trapping method belong to the session and are kept as they were.
+- The same checks and required fields apply as for a new entry. The entry is checked against what was known when it was caught: the imported table and any earlier entries, but not later captures of the same bird.
+- **Save changes** overwrites the stored entry. No extra copy is kept and nothing is added to the export to mark it as edited. A backup of the corrected entry is downloaded as `entry_edit_YYYY-MM-DD-HH-MM-SS.csv`.
+- **Cancel edit** discards the changes and returns to the entry's details.
+- After an edit or a delete, the other stored entries for the same ring are re-checked and their status symbols updated. For example, if a same-day retrap was flagged with a sex mismatch because the first entry was wrong, correcting the first entry clears the flag on the second.
+- The ring series is not advanced by an edit.
 
 ### Deleting from the Records tab
 
@@ -425,11 +445,13 @@ The 📷 button on the PIT Tag field opens a camera overlay that scans **Code 12
 
 ## Dual Ringer Mode
 
-The toggle bar sits below the main tabs and is shown only while the Entry tab is selected. It shows two ringer slots. Each slot displays the ringer's initials and their current in-progress species and ring number.
+The toggle bar sits below the main tabs and is shown only while the Entry tab is selected. It shows two bird slots, **R1** and **R2**, each displaying the initials chosen for that bird and its species and ring number so far.
 
-Tapping a slot switches the Entry form to that ringer's data. The other ringer's in-progress entry is held in memory — nothing is lost when switching ringers or when moving to another tab and back. After saving a record, the form clears and is ready for that ringer's next bird, while the other ringer's parked data remains intact.
+Tapping a slot switches the Entry form to that bird. The other entries are held in memory — nothing is lost when switching slots or when moving to another tab and back. After saving a record, the form clears and is ready for that slot's next bird, while the other slots keep their data.
 
-R1 and R2 are two bird slots, not two fixed people: ringers swap often, so the ringer is chosen in the Initials field for each bird. The slot shows those initials while the entry is in progress. To make ringers available in the Initials dropdown, add them under Session → Ringers Today.
+R1, R2 and R3 are bird slots, not fixed people: ringers swap often, so the ringer is chosen in the Initials field for each bird. To make ringers available in the Initials dropdown, add them under Session → Ringers Today.
+
+**Optional third slot:** with two ringers, only R1 and R2 are shown. Tap **＋ R3** at the right of the bar to show a third slot; it then works like the other two, and the Save button reads "Save R3". Tap **－ R3** to hide it again. R3 cannot be hidden while it holds an unsaved bird. The choice is remembered on the device. There is no fourth slot.
 
 ---
 
@@ -447,7 +469,7 @@ This provides an individual backup for each saved record. To export all entry re
 Quill_Sync_Records_YYYY-MM-DD-HH-MM-SS.csv
 ```
 
-Both CSV types are UTF-8 encoded with a byte order mark (BOM) for correct Excel compatibility. The session export contains records for the current session, including a `sessionId` column (date and site), separate `date` and `site` columns, and a `flagged` column showing ERROR, WARN, or blank for each record.
+Both CSV types are UTF-8 encoded with a byte order mark (BOM) for correct Excel compatibility. The session export contains records for the current session, including a `sessionId` column (date and site), separate `date` and `location` (site name) columns, and a `flagged` column showing ERROR, WARN, or blank for each record.
 
 The browser chooses the download folder; the HTML file cannot specify an arbitrary filesystem path. Set the browser to ask where to save downloads, or configure a dedicated folder such as `Quill Sync/Entry Saves` and `Quill Sync/Session Exports`. Check that the file appears after each save and copy exports to a second device or drive when possible.
 

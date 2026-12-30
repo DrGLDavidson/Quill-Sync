@@ -10,7 +10,7 @@
 :root {
   --bg:#111614;--surf:#1c2220;--surf2:#242e2b;--surf3:#2c3834;
   --border:#354340;--accent:#5dbe8a;--accent2:#3d9e6a;
-  --r1:#4a9ede;--r1-dim:#1a3550;--r2:#de7a4a;--r2-dim:#50281a;
+  --r1:#4a9ede;--r1-dim:#1a3550;--r2:#de7a4a;--r2-dim:#50281a;--r3:#f0f0f0;--r3-dim:#3d4240;
   --warn:#f2d14a;--err:#d94f4f;--ok:#56c7c0;
   --text:#e2ece6;--text2:#8aab96;--text3:#536860;--placeholder:#b8c2bc;
   --radius:10px;
@@ -36,13 +36,17 @@ header{background:var(--surf);border-bottom:1px solid var(--border);padding:7px 
 .ringer-btn{flex:1;padding:0;border:none;background:none;cursor:pointer;transition:background .15s;}
 .ringer-btn.active-r1{background:var(--r1-dim);}
 .ringer-btn.active-r2{background:var(--r2-dim);}
+.ringer-btn.active-r3{background:var(--r3-dim);}
+#recEditBtns .btn,#recViewBtns .btn{flex:1;}
+.ringer-add{flex:0 0 64px;border:none;border-left:1px solid var(--border);background:none;color:var(--text2);font:inherit;font-size:13px;font-weight:800;cursor:pointer;}
 .ringer-inner{display:flex;align-items:center;gap:8px;padding:8px 10px;}
 .ringer-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
-.r1-dot{background:var(--r1);}.r2-dot{background:var(--r2);}
+.r1-dot{background:var(--r1);}.r2-dot{background:var(--r2);}.r3-dot{background:var(--r3);}
 .ringer-initials{font-size:15px;font-weight:800;color:var(--text);}
 .ringer-preview{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;}
 .ringer-btn.active-r1 .ringer-initials{color:var(--r1);}
 .ringer-btn.active-r2 .ringer-initials{color:var(--r2);}
+.ringer-btn.active-r3 .ringer-initials{color:var(--r3);}
 
 /* TABS */
 .tabs{display:flex;background:var(--surf);border-bottom:1px solid var(--border);flex-shrink:0;}
@@ -111,6 +115,7 @@ select option{background:var(--surf2);}
 .card-title{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;}
 .card.r1-card{border-color:var(--r1-dim);}
 .card.r2-card{border-color:var(--r2-dim);}
+.card.r3-card{border-color:var(--r3-dim);}
 
 .record-item{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:9px 11px;display:flex;align-items:center;gap:9px;cursor:pointer;}
 .record-item:active{background:var(--surf2);}
@@ -175,9 +180,15 @@ select option{background:var(--surf2);}
 .data-status.st-ok{display:block;background:#16343a;color:#8fe3dc;}
 .data-status.st-err{display:block;background:#3d1a1a;color:#ff8888;}
 .session-id{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:8px;word-break:break-all;}
+.session-ref{font-size:13px;font-weight:700;color:var(--text2);padding:2px 2px 0;}
+.session-facts{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:15px;margin-top:4px;}
+.session-facts dt{color:var(--text2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;align-self:center;}
+.session-facts dd{margin:0;font-weight:800;}
+.session-remove{flex-shrink:0;background:none;border:1px solid var(--border);border-radius:6px;color:var(--text2);font:inherit;font-size:12px;font-weight:700;padding:6px 9px;cursor:pointer;}
 .session-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;}
-.session-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;cursor:pointer;text-align:left;color:var(--text);font:inherit;width:100%;}
-.session-row.current{border-color:var(--accent);}
+.session-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;text-align:left;color:var(--text);font:inherit;width:100%;}
+.session-row.current{border-color:var(--accent);border-width:2px;}
+.session-row-main{flex:1;min-width:0;background:none;border:none;padding:0;text-align:left;color:var(--text);font:inherit;cursor:pointer;}
 .session-row-id{font-size:13px;font-weight:800;word-break:break-all;}
 .session-row-meta{font-size:11px;color:var(--text2);margin-top:2px;}
 .session-row-cur{font-size:11px;font-weight:800;color:var(--accent);flex-shrink:0;}
@@ -193,7 +204,7 @@ input:disabled{opacity:.55;}
 body.light{
   --bg:#f2f5f1;--surf:#ffffff;--surf2:#e6ece7;--surf3:#d9e2dc;
   --border:#8d9c94;--accent:#17683f;--accent2:#17683f;
-  --r1:#0f5cab;--r1-dim:#d3e6fa;--r2:#b34708;--r2-dim:#fbe0d0;
+  --r1:#0f5cab;--r1-dim:#d3e6fa;--r2:#b34708;--r2-dim:#fbe0d0;--r3:#2b2b2b;--r3-dim:#dcdcdc;
   --warn:#a06a00;--err:#7f0a3c;--ok:#00707a;
   --text:#0d1210;--text2:#34423b;--text3:#5c6b63;--placeholder:#5c6b63;
 }
@@ -247,10 +258,24 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
       <div><div class="ringer-initials" id="r2-initials">R2</div><div class="ringer-preview" id="r2-preview">—</div></div>
     </div>
   </button>
+  <button class="ringer-btn" id="toggleR3" onclick="setActiveRinger(3)" style="display:none">
+    <div class="ringer-inner">
+      <div class="ringer-dot r3-dot"></div>
+      <div><div class="ringer-initials" id="r3-initials">R3</div><div class="ringer-preview" id="r3-preview">—</div></div>
+    </div>
+  </button>
+  <button class="ringer-add" id="addR3Btn" onclick="toggleThirdSlot()" title="Show or hide a third bird slot">＋ R3</button>
 </div>
 
 <!-- ═══ ENTRY ═══ -->
 <div class="panel active" id="panel-entry">
+  <div class="card" id="noSessionCard" style="display:none">
+    <div class="card-title">No session started</div>
+    <p class="data-note" style="font-size:14px;">Birds can only be entered once a session has been started. A session sets the site, the date and the trapping method for every bird in it.</p>
+    <div class="btn-row"><button class="btn btn-primary" onclick="showPanel('session')">Go to the Session tab</button></div>
+  </div>
+  <div id="entryFormWrap">
+  <div class="session-ref" id="entrySessionRef"></div>
   <div class="val-banner" id="valBanner"></div>
 
   <div class="card" id="entryCard">
@@ -392,9 +417,8 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
   </div>
 
   <div class="card">
-    <div class="card-title">Location &amp; Notes</div>
+    <div class="card-title">Notes</div>
     <div class="form-grid cols1">
-      <div class="field"><label>Location</label><input type="text" id="location" placeholder="e.g. Net 3" autocomplete="off"></div>
       <div class="field"><label>Comment</label><input type="text" id="comment" placeholder="Optional" autocomplete="off"></div>
     </div>
   </div>
@@ -405,6 +429,7 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
     <button class="btn btn-primary" id="saveBtn" onclick="trySaveRecord()" disabled>Save R1</button>
   </div>
   <div style="height:10px;"></div>
+  </div>
 </div>
 
 <!-- ═══ RECORDS ═══ -->
@@ -427,33 +452,33 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
 
 <!-- ═══ SESSION ═══ -->
 <div class="panel" id="panel-session">
-  <div class="card">
+  <div class="card" id="currentSessionCard">
     <div class="card-title">Current Session</div>
-    <div class="session-id" id="currentSessionId"></div>
-    <div class="form-grid">
-      <div class="field"><label>Site Name</label><input type="text" id="siteName" placeholder="e.g. Wicken Fen"></div>
-      <div class="field"><label>Session Date</label><input type="date" id="sessionDate"></div>
-      <div class="field span2"><label>Default Location</label><input type="text" id="defaultLocation" placeholder="e.g. Mist nets, south ride"></div>
+    <div id="currentSessionBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Start a New Session</div>
+    <p class="data-note">A session is one visit to one site on one date, with one trapping method. All three are fixed once the session is created.</p>
+    <div id="newSessionBtnRow"><button class="btn btn-secondary" id="newSessionBtn" onclick="toggleNewSession()">＋ New Session</button></div>
+    <div id="newSessionForm" style="display:none;margin-top:10px;">
+      <div class="form-grid">
+        <div class="field"><label>Site Name</label><select id="ns-siteSel" onchange="onSitePick('ns-site')"><option value="">—</option><option value="rabbitEnclosure">rabbitEnclosure</option><option value="greenhouse">greenhouse</option><option value="blackdalePlantation">blackdalePlantation</option><option value="universityWoods">universityWoods</option><option value="UEAWoods">UEAWoods</option><option value="newWoods">newWoods</option><option value="universityCampus">universityCampus</option><option value="earlhamHall">earlhamHall</option><option value="charterWoods">charterWoods</option><option value="m_woods">m_woods</option><option value="m_village">m_village</option><option value="__other__">Other (type a name)</option></select>
+          <input type="text" id="ns-site" placeholder="Type the site name" autocomplete="off" style="display:none;margin-top:5px;"></div>
+        <div class="field"><label>Session Date</label><input type="date" id="ns-date"></div>
+        <div class="field span2"><label>Trapping method</label><select id="ns-method"><option value="">—</option><option value="Mist net">Mist net</option><option value="Potter trap">Potter trap</option><option value="Nestbox">Nestbox</option></select></div>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-secondary" onclick="toggleNewSession()">Cancel</button>
+        <button class="btn btn-primary" onclick="createSession()">Create session</button>
+      </div>
     </div>
-    <p class="data-note" id="sessionLockNote" style="margin:8px 0 0;"></p>
   </div>
 
   <div class="card">
     <div class="card-title">Stored Sessions</div>
-    <p class="data-note">A session is one visit to one site on one date. Tap a session to make it the current session.</p>
+    <p class="data-note">Tap a session to make it the current session.</p>
     <div class="session-list" id="sessionList"></div>
-    <div style="margin-top:8px;"><button class="btn btn-secondary" id="newSessionBtn" onclick="toggleNewSession()">＋ New Session</button></div>
-    <div id="newSessionForm" style="display:none;margin-top:10px;">
-      <div class="form-grid">
-        <div class="field"><label>Site Name</label><input type="text" id="ns-site" placeholder="e.g. Wicken Fen"></div>
-        <div class="field"><label>Session Date</label><input type="date" id="ns-date"></div>
-        <div class="field span2"><label>Default Location</label><input type="text" id="ns-location" placeholder="e.g. Mist nets, south ride"></div>
-      </div>
-      <div class="btn-row" style="margin-top:8px;">
-        <button class="btn btn-secondary" onclick="toggleNewSession()">Cancel</button>
-        <button class="btn btn-secondary" onclick="createSession()">Create session</button>
-      </div>
-    </div>
   </div>
 
   <div class="card">
@@ -473,7 +498,7 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
       <div class="field"><label>Prefix</label><input type="text" id="ringPrefix" placeholder="A" maxlength="4" autocorrect="off" autocapitalize="characters"></div>
       <div class="field"><label>Last Number Used</label><input type="number" id="ringLastNum" placeholder="123456" inputmode="numeric"></div>
     </div>
-    <div style="margin-top:8px;"><button class="btn btn-secondary" onclick="applyNextRing()">▶ Fill Next Ring Now</button></div>
+    <div style="margin-top:8px;" class="btn-row"><button class="btn btn-secondary" onclick="saveRingSeries()">Save ring series</button><button class="btn btn-secondary" onclick="applyNextRing()">▶ Fill Next Ring Now</button></div>
   </div>
 
   <div class="card">
@@ -502,9 +527,6 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
     <div style="margin-top:8px;" class="species-list" id="speciesRefList"></div>
   </div>
 
-  <div class="btn-row">
-    <button class="btn btn-primary" id="saveSessionBtn" onclick="saveSession()">Save Session</button>
-  </div>
   <div style="height:10px;"></div>
 </div>
 
@@ -523,7 +545,7 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
       <dt>Entry Records</dt>
       <dd>One per bird handled: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session.</dd>
       <dt>Session Records</dt>
-      <dd>One per site visit: site name, date, default location and ring series shortcut. A session groups its entry records.</dd>
+      <dd>One per site visit: site name, date, trapping method and ring series shortcut. A session groups its entry records.</dd>
       <dt>Reference Data</dt>
       <dd>Shared across all sessions: imported individuals, the species reference list and the ringer list.</dd>
     </dl>
@@ -585,9 +607,36 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
   <div class="rec-modal-inner">
     <div class="rec-modal-title" id="recModalTitle">Record</div>
     <div class="rec-detail-grid" id="recModalBody"></div>
-    <div class="btn-row" style="margin-top:14px;">
+    <div id="recEditBody" style="display:none">
+      <p class="data-note" id="edMeta"></p>
+      <div class="val-banner" id="edBanner" style="margin:0 0 9px;"></div>
+      <div class="form-grid">
+        <div class="field"><label>Initials</label><select id="ed-initials"></select></div>
+        <div class="field"><label>Species code</label><input type="text" id="ed-species" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div class="field"><label>Ring type</label><select id="ed-ringType"></select></div>
+        <div class="field"><label>Ring number</label><input type="text" id="ed-ringNo" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div class="field"><label>PIT type</label><select id="ed-pitType"></select></div>
+        <div class="field"><label>PIT tag</label><input type="text" id="ed-pittagNo" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div class="field"><label>Age</label><select id="ed-age"></select></div>
+        <div class="field"><label>Sex</label><select id="ed-sex"></select></div>
+        <div class="field"><label>Sexing method</label><select id="ed-sexingMethod"></select></div>
+        <div class="field"><label>Fecal sample</label><select id="ed-fecalSample"></select></div>
+        <div class="field"><label>Wing (mm)</label><input type="number" id="ed-wing" min="0" max="999" inputmode="decimal">
+          <select id="ed-wingStatus" class="status-select" aria-label="Wing status"><option value="">Measured</option><option value="Missed">Missed</option></select></div>
+        <div class="field"><label>Weight (g)</label><input type="number" id="ed-weight" min="0" max="9999" step="0.1" inputmode="decimal">
+          <select id="ed-weightStatus" class="status-select" aria-label="Weight status"><option value="">Measured</option><option value="Missed">Missed</option></select></div>
+        <div class="field span2"><label>Comment</label><input type="text" id="ed-comment" autocomplete="off"></div>
+      </div>
+      <div class="save-needs" id="edNeeds" style="margin-top:9px;"></div>
+    </div>
+    <div class="btn-row" id="recViewBtns" style="margin-top:14px;">
       <button class="btn btn-secondary" onclick="closeRecModal()">Close</button>
+      <button class="btn btn-secondary" id="recEditBtn">Edit</button>
       <button class="btn btn-danger" id="recDeleteBtn">Delete</button>
+    </div>
+    <div class="btn-row" id="recEditBtns" style="margin-top:14px;display:none">
+      <button class="btn btn-secondary" onclick="cancelEditRec()">Cancel edit</button>
+      <button class="btn btn-primary" id="edSaveBtn" onclick="trySaveEdit()">Save changes</button>
     </div>
   </div>
 </div>
@@ -697,7 +746,7 @@ const DEFAULT_SPECIES=[
 
 let records=[],importedIndividuals=[],speciesDB={},ringers=[],sessions={},importMeta={};
 let session=blankSession(today());
-let activeRinger=1,ringerState={1:{},2:{}};
+let activeRinger=1,ringerState={1:{},2:{},3:{}},slotCount=2;
 let confirmYesCb=null,pitReplaceContext=null;
 
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -706,20 +755,24 @@ function $v(id){const el=document.getElementById(id);return el?el.value:'';}
 function siteSlug(site){return (site||'').trim().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}_-]/gu,'')||'NoSite';}
 function makeSessionId(date,site){return 'Session_'+date+'_'+siteSlug(site);}
 function sessionIdFor(date,site){const want=makeSessionId(date,site).toLowerCase();return Object.keys(sessions).find(k=>k.toLowerCase()===want)||null;}
-function blankSession(date,site){const d=date||today(),st=(site||'').trim();return{id:makeSessionId(d,st),site:st,date:d,defaultLocation:'',ringPrefix:'',ringLastNum:''};}
+function blankSession(date,site){const d=date||today(),st=(site||'').trim();return{id:makeSessionId(d,st),site:st,date:d,trappingMethod:'',ringPrefix:'',ringLastNum:''};}
 function normaliseSession(data){const d=data||{};const b=blankSession(d.date,d.site);return{...b,...d,id:b.id,site:b.site,date:b.date};}
-function getIndividuals(){
+// Sort key that puts entries in the order they were caught.
+function recKey(r){return (r.date||'')+'T'+(r.time||'')+'#'+String(r.id||0).padStart(16,'0');}
+// excludeId leaves one record out. beforeKey keeps only entries caught before that point, which is how a
+// stored entry is re-checked: against what was known when it was caught, not against later captures.
+function getIndividuals(excludeId,beforeKey){
   const map={};
   // Never-resighted nestlings first, so the main Individuals sheet wins if a ring is in both.
   ['nestlings','main'].forEach(src=>importedIndividuals.forEach(ind=>{if((ind.source||'main')===src)map[ind.ringNo.toUpperCase()]={...ind,fromImport:true};}));
-  const sorted=[...records].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const sorted=records.filter(r=>r.id!==excludeId&&(!beforeKey||recKey(r)<beforeKey)).sort((a,b)=>recKey(a).localeCompare(recKey(b)));
   sorted.forEach(r=>{
     if(!r.ringNo)return;
     const key=r.ringNo.toUpperCase();
     if(!map[key]){
       map[key]={ringNo:r.ringNo,species:r.species,sex:r.sexingMethod==='G'?'':r.sex,firstSeen:r.date,lastSeen:r.date,noRecords:1,
         ringTypeFirst:r.ringType,ageFirst:r.age,hatchYearEst:estimateHatchYear(r.age,r.date),
-        hatchYearExact:isHatchYearExact(r.age),firstLocation:r.location,pitTag:realPit(r.pittagNo),fromImport:false};
+        hatchYearExact:isHatchYearExact(r.age),firstLocation:r.site,pitTag:realPit(r.pittagNo),fromImport:false};
     } else {
       if(r.date>(map[key].lastSeen||''))map[key].lastSeen=r.date;
       if(r.date<(map[key].firstSeen||'9999'))map[key].firstSeen=r.date;
@@ -743,7 +796,7 @@ function learnFromEntry(ind,r){
   if(h.exact){if(!cur||h.year<=cur.year){ind.hatchYearEst=h.year;ind.hatchYearExact=true;}}
   else if(!cur||h.year<cur.year){ind.hatchYearEst=h.year;ind.hatchYearExact=false;}
 }
-function getIndividual(ringNo){if(!ringNo)return null;return getIndividuals()[ringNo.toUpperCase()]||null;}
+function getIndividual(ringNo,excludeId,beforeKey){if(!ringNo)return null;return getIndividuals(excludeId,beforeKey)[ringNo.toUpperCase()]||null;}
 
 // ═══ AGE LOGIC ═══
 // Age codes used in the field are 0, 1, 2, 3, 3J, 4, 5 and 6 (nothing above 6 for passerines).
@@ -836,6 +889,8 @@ function loadState(){
     sessions=JSON.parse(localStorage.getItem('qs_sessions')||'{}');
     const legacy=JSON.parse(localStorage.getItem('qs_session')||'{}');
     migrateSessions(legacy);
+    // Drop leftover sessions that were never set up and hold no entries.
+    Object.keys(sessions).forEach(k=>{if(!sessionReady(sessions[k])&&!records.some(r=>r.sessionId===k))delete sessions[k];});
     const savedId=localStorage.getItem('qs_active_session');
     const available=Object.keys(sessions).sort();
     let id=savedId&&sessions[savedId]?savedId:null;
@@ -848,7 +903,8 @@ function loadState(){
 }
 function persist(){
   try{
-    sessions[session.id]={...session};
+    // Only a real session is stored: one with a site and a trapping method, or one that already holds entries.
+    if(sessionReady()||records.some(r=>r.sessionId===session.id))sessions[session.id]={...session};
     localStorage.setItem('qs_records',JSON.stringify(records));
     localStorage.setItem('qs_imported',JSON.stringify(importedIndividuals));
     localStorage.setItem('qs_import_meta',JSON.stringify(importMeta));
@@ -865,49 +921,96 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadState();populateSessionFields();updateSessionChip();stampDateTime();
   populateInitialsDropdown();renderRingerList();
   updateRingerBar();updateStats();renderRecords();renderSpeciesRef();updateImportStatus();
-  document.getElementById('location').value=session.defaultLocation;
   document.getElementById('initials').value='';
   ['input','change'].forEach(ev=>document.getElementById('panel-entry').addEventListener(ev,updateSaveState));
   updateSaveState();
 });
 
 function stampDateTime(){document.getElementById('entryDate').value=session.date||today();document.getElementById('entryTime').value=nowTime();}
+function sessionReady(x){x=x||session;return !!(x&&x.site&&x.trappingMethod);}
+function sessionLine(x){return (x.site||'No site')+' · '+(x.trappingMethod||'No trapping method')+' · '+x.date;}
 function populateSessionFields(){
-  document.getElementById('siteName').value=session.site;
-  document.getElementById('sessionDate').value=session.date;
-  document.getElementById('defaultLocation').value=session.defaultLocation;
   document.getElementById('ringPrefix').value=session.ringPrefix;
   document.getElementById('ringLastNum').value=session.ringLastNum;
-  updateSessionLock();
+  renderCurrentSession();updateEntryGate();
 }
-function updateSessionLock(){
-  const n=recordsForSession().length,locked=n>0;
-  document.getElementById('currentSessionId').textContent=session.id;
-  const site=document.getElementById('siteName'),date=document.getElementById('sessionDate');
-  if(locked){site.value=session.site;date.value=session.date;}
-  site.disabled=locked;date.disabled=locked;
-  document.getElementById('sessionLockNote').textContent=locked?'Site and date are locked because this session has '+plural(n,'entry record')+'. To ring at another site or on another date, start a new session.':'Site and date can be edited until the first entry is saved in this session.';
+// The Current Session card is read-only: it shows what the Entry tab is using.
+function renderCurrentSession(){
+  const box=document.getElementById('currentSessionBox');if(!box)return;
+  box.innerHTML='';
+  const inList=!!sessions[session.id];
+  if(!inList){
+    const p=document.createElement('p');p.className='data-note';p.style.fontSize='14px';p.style.margin='0';
+    p.textContent='No session is selected. Start a new session below, or tap one under Stored Sessions. Birds cannot be entered until a session is selected.';
+    box.appendChild(p);
+  }else{
+    const id=document.createElement('div');id.className='session-id';id.textContent=session.id;box.appendChild(id);
+    const dl=document.createElement('dl');dl.className='session-facts';
+    [['Site',session.site||'not set'],['Date',session.date],['Trapping method',session.trappingMethod||'not set'],['Entry records',String(recordsForSession().length)]].forEach(([k,v])=>{
+      const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.appendChild(dt);dl.appendChild(dd);});
+    box.appendChild(dl);
+    const p=document.createElement('p');p.className='data-note';p.style.margin='10px 0 0';
+    p.textContent=sessionReady()?'Every bird saved on the Entry tab is recorded with this site, date and trapping method. They cannot be changed: to use different ones, start a new session.':'This session has no '+(session.site?'trapping method':'site')+', so birds cannot be entered in it. Start a new session below.';
+    box.appendChild(p);
+  }
+  const formOpen=document.getElementById('newSessionForm').style.display!=='none';
+  if(!sessionReady()&&!formOpen)toggleNewSession();
+}
+function updateSessionLock(){renderCurrentSession();}
+// The Entry tab only works inside a session that has a site and a trapping method.
+function updateEntryGate(){
+  const ready=sessionReady();
+  document.getElementById('noSessionCard').style.display=ready?'none':'';
+  document.getElementById('entryFormWrap').style.display=ready?'':'none';
+  document.getElementById('entrySessionRef').textContent=ready?sessionLine(session):'';
+  const onEntry=document.getElementById('panel-entry').classList.contains('active');
+  document.getElementById('ringerBar').style.display=onEntry&&ready?'':'none';
+}
+// Site names come from a fixed list that matches the lab's existing records, with "Other" to type a new one.
+// The text box (id) always holds the actual site name; the dropdown (id + 'Sel') drives it.
+function syncSitePicker(id){
+  const inp=document.getElementById(id),sel=document.getElementById(id+'Sel'),v=inp.value.trim();
+  const listed=[...sel.options].some(o=>o.value===v&&o.value!=='__other__');
+  sel.value=v?(listed?v:'__other__'):'';
+  inp.style.display=sel.value==='__other__'?'':'none';
+}
+function onSitePick(id){
+  const inp=document.getElementById(id),sel=document.getElementById(id+'Sel');
+  if(sel.value==='__other__'){inp.value='';inp.style.display='';inp.focus();}
+  else{inp.value=sel.value;inp.style.display='none';}
 }
 function renderSessionList(){
   const el=document.getElementById('sessionList');if(!el)return;
   const counts={};records.forEach(r=>{counts[r.sessionId]=(counts[r.sessionId]||0)+1;});
   const ids=Object.keys(sessions).sort((a,b)=>(sessions[b].date+b).localeCompare(sessions[a].date+a));
   el.innerHTML='';
+  if(!ids.length){const p=document.createElement('p');p.className='data-note';p.style.margin='0';p.textContent='No sessions stored yet.';el.appendChild(p);return;}
   ids.forEach(id=>{
-    const x=sessions[id],cur=id===session.id;
-    const row=document.createElement('button');row.type='button';row.className='session-row'+(cur?' current':'');
-    const left=document.createElement('div');
+    const x=sessions[id],cur=id===session.id,n=counts[id]||0;
+    const row=document.createElement('div');row.className='session-row'+(cur?' current':'');
+    const main=document.createElement('button');main.type='button';main.className='session-row-main';
     const a=document.createElement('div');a.className='session-row-id';a.textContent=id;
-    const b=document.createElement('div');b.className='session-row-meta';b.textContent=(x.site||'No site')+' · '+x.date+' · '+plural(counts[id]||0,'entry record');
-    left.appendChild(a);left.appendChild(b);row.appendChild(left);
-    if(cur){const c=document.createElement('div');c.className='session-row-cur';c.textContent='Current session';row.appendChild(c);}
-    else row.onclick=()=>askSwitchSession(id);
+    const b=document.createElement('div');b.className='session-row-meta';b.textContent=sessionLine(x)+' · '+plural(n,'entry record');
+    main.appendChild(a);main.appendChild(b);
+    if(!cur)main.onclick=()=>askSwitchSession(id);
+    row.appendChild(main);
+    if(cur){const c=document.createElement('div');c.className='session-row-cur';c.textContent='✓ Current session';row.appendChild(c);}
+    // A session with no entries can be removed, for example one created by mistake.
+    if(!n){const rm=document.createElement('button');rm.type='button';rm.className='session-remove';rm.textContent='Remove';rm.onclick=()=>askRemoveSession(id);row.appendChild(rm);}
     el.appendChild(row);
   });
 }
+function askRemoveSession(id){
+  if(!sessions[id]||records.some(r=>r.sessionId===id))return;
+  showDanger('Remove session','Remove '+id+'?\n\nIt holds no entry records, so no bird data is deleted.','Remove session',false,()=>{
+    delete sessions[id];
+    if(session.id===id){session=blankSession(today());ringerState={1:{},2:{},3:{}};clearFormFields();stampDateTime();}
+    persist();populateSessionFields();updateSessionChip();updateRingerBar();updateStats();renderRecords();renderSessionList();runAllValidation();
+  });
+}
 function hasEntryInProgress(){
-  const cur=getFormData(),oth=ringerState[activeRinger===1?2:1]||{};
-  return !!(cur.species||cur.ringNo||oth.species||oth.ringNo);
+  const cur=getFormData();
+  return !!(cur.species||cur.ringNo)||[1,2,3].some(n=>n!==activeRinger&&ringerState[n]&&(ringerState[n].species||ringerState[n].ringNo));
 }
 function askSwitchSession(id){
   if(!sessions[id]||id===session.id)return;
@@ -917,11 +1020,10 @@ function askSwitchSession(id){
 function setCurrentSession(id){
   if(!sessions[id])return;
   session=normaliseSession(sessions[id]);
-  ringerState={1:{},2:{}};
+  ringerState={1:{},2:{},3:{}};
   persist();
   populateSessionFields();updateSessionChip();updateRingerBar();
   clearFormFields();stampDateTime();
-  document.getElementById('location').value=session.defaultLocation;
   document.getElementById('initials').value='';
   updateRingerPreview(activeRinger,getFormData());runAllValidation();
   updateStats();renderRecords();renderSessionList();
@@ -929,39 +1031,28 @@ function setCurrentSession(id){
 function toggleNewSession(){
   const f=document.getElementById('newSessionForm'),open=f.style.display==='none';
   f.style.display=open?'':'none';
-  if(open){document.getElementById('ns-site').value='';document.getElementById('ns-date').value=today();document.getElementById('ns-location').value='';}
+  document.getElementById('newSessionBtnRow').style.display=open?'none':'';
+  if(open){document.getElementById('ns-site').value='';syncSitePicker('ns-site');document.getElementById('ns-date').value=today();document.getElementById('ns-method').value='';}
 }
 function createSession(){
-  const site=$v('ns-site').trim(),date=$v('ns-date')||today(),loc=$v('ns-location').trim();
-  if(!site){showNotice('Site name needed','Enter a site name for the new session.');return;}
+  const site=$v('ns-site').trim(),date=$v('ns-date')||today(),method=$v('ns-method');
+  if(!site){showNotice('Site name needed','Choose a site name for the new session.');return;}
+  if(!method){showNotice('Trapping method needed','Choose a trapping method for the new session.');return;}
   const existing=sessionIdFor(date,site);
   const go=()=>{
-    document.getElementById('newSessionForm').style.display='none';
-    if(existing){setCurrentSession(existing);showNotice('Session already exists',existing+' already exists, so it has been made the current session.');return;}
-    const n=blankSession(date,site);n.defaultLocation=loc;sessions[n.id]=n;setCurrentSession(n.id);
+    if(document.getElementById('newSessionForm').style.display!=='none')toggleNewSession();
+    if(existing){setCurrentSession(existing);showNotice('Session already exists',existing+' already exists ('+sessionLine(sessions[existing])+'), so it has been made the current session.');return;}
+    const n=blankSession(date,site);n.trappingMethod=method;sessions[n.id]=n;setCurrentSession(n.id);
   };
   if(hasEntryInProgress()){showDanger('Start new session?','There is an unsaved entry in progress on the Entry tab. Starting a new session will discard it.','Start new session',false,go);return;}
   go();
 }
-function saveSession(){
-  const locked=recordsForSession().length>0;
-  const site=locked?session.site:$v('siteName').trim(),date=locked?session.date:($v('sessionDate')||today());
-  const newId=makeSessionId(date,site);
-  if(newId!==session.id){
-    const clash=sessionIdFor(date,site);
-    if(clash&&clash!==session.id){populateSessionFields();showNotice('Session already exists',clash+' already exists. Tap it under Stored Sessions to make it the current session.');return;}
-    delete sessions[session.id];
-  }
-  session=normaliseSession({...session,site,date,defaultLocation:$v('defaultLocation'),
-    ringPrefix:$v('ringPrefix').toUpperCase(),ringLastNum:$v('ringLastNum')});
-  const ok=persist();
-  populateSessionFields();updateSessionChip();updateRingerBar();renderSessionList();
-  stampDateTime();
-  document.getElementById('location').value=session.defaultLocation;
-  document.getElementById('initials').value='';
-  showNotice(ok?'Session saved':'Could not save',ok?'Saved '+session.id:'The session could not be saved to browser storage.');
+function saveRingSeries(){
+  session.ringPrefix=$v('ringPrefix').toUpperCase();session.ringLastNum=$v('ringLastNum');
+  const ok=persist();populateSessionFields();
+  showNotice(ok?'Ring series saved':'Could not save',ok?(sessions[session.id]?'Saved for '+session.id+'.':'Start a session first: the ring series is kept with the session.'):'The ring series could not be saved to browser storage.');
 }
-function updateSessionChip(){document.getElementById('sessionChip').innerHTML=(session.site||'No site')+'<br>'+(session.date||today());}
+function updateSessionChip(){const c=document.getElementById('sessionChip');c.textContent='';const ready=sessionReady();[ready?session.site+' · '+session.trappingMethod:'No session',ready?session.date:''].forEach((t,i)=>{if(i)c.appendChild(document.createElement('br'));c.appendChild(document.createTextNode(t));});}
 
 function showPanel(id){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
@@ -969,17 +1060,17 @@ function showPanel(id){
   document.getElementById('panel-'+id).classList.add('active');
   const tabs=['entry','records','session','data'];
   document.querySelectorAll('.tab')[tabs.indexOf(id)].classList.add('active');
-  document.getElementById('ringerBar').style.display=id==='entry'?'':'none';
+  document.getElementById('ringerBar').style.display=id==='entry'&&sessionReady()?'':'none';
   if(id==='records')renderRecords();
   if(id==='data')renderDataTab();
-  if(id==='session'){updateStats();renderSpeciesRef();renderRingerList();updateSessionLock();renderSessionList();}
+  if(id==='session'){updateStats();renderSpeciesRef();renderRingerList();renderCurrentSession();renderSessionList();}
+  if(id==='entry')updateEntryGate();
 }
 
 function setActiveRinger(n){
   parkForm(activeRinger);activeRinger=n;restoreForm(n);
-  document.getElementById('toggleR1').className='ringer-btn'+(n===1?' active-r1':'');
-  document.getElementById('toggleR2').className='ringer-btn'+(n===2?' active-r2':'');
-  document.getElementById('entryCard').className='card '+(n===1?'r1-card':'r2-card');
+  [1,2,3].forEach(k=>{document.getElementById('toggleR'+k).className='ringer-btn'+(n===k?' active-r'+k:'');});
+  document.getElementById('entryCard').className='card r'+n+'-card';
   document.getElementById('entryCardTitle').textContent='Bird Entry — R'+n;
   runAllValidation();
 }
@@ -989,7 +1080,7 @@ function getFormData(){
     pittagNo:pitTagValue(),pitType:$v('pitType'),
     age:$v('age'),sex:$v('sex'),sexingMethod:$v('sexingMethod'),
     wing:bioValue('wing'),weight:bioValue('weight'),fecalSample:$v('fecalSample'),
-    location:$v('location'),comment:$v('comment')};
+    comment:$v('comment')};
 }
 function setFormData(d){
   if(!d||Object.keys(d).length===0){clearFormFields();return;}
@@ -1001,7 +1092,7 @@ function setFormData(d){
   s('pitType',d.pitType);s('pittagNo',d.pittagNo);syncPitLock();
   s('age',d.age);s('sex',d.sex);s('sexingMethod',d.sexingMethod);
   setBio('wing',d.wing);setBio('weight',d.weight);s('fecalSample',d.fecalSample);
-  s('location',d.location||session.defaultLocation);s('comment',d.comment);
+  s('comment',d.comment);
 }
 // "Missed" and "Could not tag" are stored as these exact words in the record and the CSV.
 const MISSED='Missed',PIT_SPECIAL=['Missed','Could not tag'],PIT_REQUIRED_SPECIES=['GRETI','BLUTI'];
@@ -1022,22 +1113,23 @@ function setBio(id,v){
 }
 function onBioStatusChange(id){setBio(id,$v(id+'Status')===MISSED?MISSED:'');runAllValidation();}
 function fmtBio(v,unit){return !v?'':v===MISSED?MISSED:v+unit;}
-function missingFields(){
-  const need=[],sp=$v('species').toUpperCase(),sex=$v('sex'),pt=$v('pitType');
-  if(!$v('initials'))need.push('initials');
+function missingFields(d){
+  d=d||getFormData();
+  const need=[],sp=(d.species||'').toUpperCase(),sex=d.sex||'',pt=d.pitType||'';
+  if(!d.initials)need.push('initials');
   if(!sp)need.push('species');
-  if(!$v('ringType'))need.push('ring type');
-  if(!$v('ringNo').trim())need.push('ring number');
+  if(!d.ringType)need.push('ring type');
+  if(!(d.ringNo||'').trim())need.push('ring number');
   if(PIT_REQUIRED_SPECIES.indexOf(sp)>=0){
     if(!pt)need.push('PIT type');
-    if(!isPitSpecial(pt)&&!$v('pittagNo').trim())need.push('PIT tag');
+    if(!isPitSpecial(pt)&&!(d.pittagNo||'').trim())need.push('PIT tag');
   }
-  if(!$v('age'))need.push('age');
+  if(!d.age)need.push('age');
   if(!sex)need.push('sex');
-  if((sex==='M'||sex==='F')&&!$v('sexingMethod'))need.push('sexing method');
-  if(!bioValue('wing'))need.push('wing');
-  if(!bioValue('weight'))need.push('weight');
-  if(!$v('fecalSample'))need.push('fecal sample');
+  if((sex==='M'||sex==='F')&&!d.sexingMethod)need.push('sexing method');
+  if(!d.wing)need.push('wing');
+  if(!d.weight)need.push('weight');
+  if(!d.fecalSample)need.push('fecal sample');
   return need;
 }
 let saveFlashUntil=0;
@@ -1046,6 +1138,23 @@ function updateSaveState(){
   btn.disabled=need.length>0;
   if(Date.now()>=saveFlashUntil)btn.textContent='Save R'+activeRinger;
   const sn=document.getElementById('saveNeeds');sn.textContent=need.length?'⚠ Needs: '+need.join(', '):'';sn.className='save-needs'+(need.length?' show':'');
+}
+// The third bird slot is optional: shown or hidden from the bar. The choice is remembered on the device.
+function applySlotCount(){
+  document.getElementById('toggleR3').style.display=slotCount===3?'':'none';
+  const b=document.getElementById('addR3Btn');b.textContent=slotCount===3?'－ R3':'＋ R3';
+  b.setAttribute('aria-label',slotCount===3?'Hide the third bird slot':'Show a third bird slot');
+}
+function toggleThirdSlot(){
+  if(slotCount===3){
+    const d=activeRinger===3?getFormData():(ringerState[3]||{});
+    if(d.species||d.ringNo){showNotice('R3 is in use','R3 holds an unsaved bird ('+(d.species||'—')+' · '+(d.ringNo||'—')+'). Save it or clear it before hiding R3.');return;}
+    if(activeRinger===3)setActiveRinger(1);
+    ringerState[3]={};slotCount=2;
+  }else{slotCount=3;}
+  try{localStorage.setItem('qs_slots',String(slotCount));}catch(e){}
+  applySlotCount();
+  if(slotCount===3)setActiveRinger(3);
 }
 function parkForm(n){ringerState[n]=getFormData();updateRingerPreview(n,ringerState[n]);}
 function restoreForm(n){setFormData(ringerState[n]);updateRingerPreview(n,ringerState[n]);}
@@ -1075,20 +1184,23 @@ function populateInitialsDropdown(){
   sel.innerHTML='<option value="">—</option>'+ringers.map(r=>'<option value="'+r.initials+'">'+r.initials+' – '+(r.name||'')+'</option>').join('');
   if(cur)sel.value=cur;
 }
-function updateRingerBar(){[1,2].forEach(n=>updateRingerPreview(n,n===activeRinger?getFormData():(ringerState[n]||{})));}
+function updateRingerBar(){[1,2,3].forEach(n=>updateRingerPreview(n,n===activeRinger?getFormData():(ringerState[n]||{})));}
 
 const STATUS_SYM={ok:'✓',warn:'⚠',err:'⛔'};
 function withSym(msg,type){const sym=STATUS_SYM[type];return sym&&!/^[✓⚠⛔]/.test(msg)?sym+' '+msg:msg;}
 function setFlag(id,msg,type){const el=document.getElementById('flag-'+id);if(!el)return;if(!msg){el.textContent='';el.className='flag';return;}el.textContent=withSym(msg,type);el.className='flag show f-'+type;}
 function setIS(id,state){const el=document.getElementById(id);if(!el)return;el.classList.remove('is-err','is-warn','is-ok');if(state)el.classList.add('is-'+state);}
 
-function collectValidationIssues(){
+// Checks one entry. d is the entry's data (the Entry form by default). When an existing record is being
+// edited, excludeId is its id, so the record is not checked against its own earlier version.
+function collectValidationIssues(d,excludeId,beforeKey){
+  d=d||getFormData();
   const issues=[];
-  const ring=$v('ringNo').toUpperCase(),species=$v('species').toUpperCase(),sex=$v('sex');
-  const age=$v('age'),ringType=$v('ringType'),pitTag=realPit(pitTagValue());
-  const wing=parseFloat($v('wing')),weight=parseFloat($v('weight'));
-  const entryDate=$v('entryDate').trim();
-  const ind=ring?getIndividual(ring):null,sp=speciesDB[species];
+  const ring=(d.ringNo||'').toUpperCase(),species=(d.species||'').toUpperCase(),sex=d.sex||'';
+  const age=d.age||'',ringType=d.ringType||'',pitTag=realPit(d.pittagNo);
+  const wing=parseFloat(d.wing),weight=parseFloat(d.weight);
+  const entryDate=(d.entryDate||'').trim();
+  const ind=ring?getIndividual(ring,excludeId,beforeKey):null,sp=speciesDB[species];
   if(species&&!sp)issues.push({level:'warn',msg:'"'+species+'" not in species reference list',field:'species'});
   if(sp&&!isNaN(wing)&&((sp.wingMin&&wing<sp.wingMin)||(sp.wingMax&&wing>sp.wingMax)))
     issues.push({level:'err',msg:'Wing '+wing+'mm outside range for '+species+': '+sp.wingMin+'–'+sp.wingMax+'mm',field:'wing'});
@@ -1096,13 +1208,13 @@ function collectValidationIssues(){
     issues.push({level:'err',msg:'Weight '+weight+'g outside range for '+species+': '+sp.wtMin+'–'+sp.wtMax+'g',field:'weight'});
   if(ringType==='N'&&ring){
     if(ind)issues.push({level:'err',msg:'Ring '+ring+' already known — first seen '+(ind.firstSeen||'?')+' as '+(ind.species||'?'),field:'ring'});
-    else if(recordsForSession().some(r=>r.ringNo&&r.ringNo.toUpperCase()===ring))issues.push({level:'err',msg:'Ring '+ring+' already in '+session.id,field:'ring'});
+    else if(recordsForSession().some(r=>r.id!==excludeId&&(!beforeKey||recKey(r)<beforeKey)&&r.ringNo&&r.ringNo.toUpperCase()===ring))issues.push({level:'err',msg:'Ring '+ring+' already in '+session.id,field:'ring'});
   }
   if(ringType==='R'&&ring){
     if(!ind){issues.push({level:'warn',msg:'Ring '+ring+' not found in individuals — verify ring number',field:'ring'});}
     else{
       if(species&&ind.species&&species!==ind.species.toUpperCase())issues.push({level:'err',msg:'Species mismatch: entered '+species+', individual says '+ind.species,field:'species'});
-      if(sex&&sex!=='U'&&ind.sex&&ind.sex!=='U'&&sex!==ind.sex&&$v('sexingMethod')!=='G')issues.push({level:'err',msg:'Sex mismatch: entered '+sex+', individual says '+ind.sex,field:'sex'});
+      if(sex&&sex!=='U'&&ind.sex&&ind.sex!=='U'&&sex!==ind.sex&&d.sexingMethod!=='G')issues.push({level:'err',msg:'Sex mismatch: entered '+sex+', individual says '+ind.sex,field:'sex'});
       if(age){
         const ageVal=ageValidityForRetrap(ind,entryDate);
         if(ageVal&&!ageVal.valid.includes(age.toUpperCase())&&!ageVal.unusual.includes(age.toUpperCase()))issues.push({level:'err',msg:'Age '+age+' does not fit this bird: '+hatchText(ageVal)+', so in '+seasonText(entryDate)+' the age should be '+validAgesText(ageVal)+'.',field:'age'});
@@ -1174,6 +1286,7 @@ function onAgeChange(){runAllValidation();}
 function onPitInput(){if(!isPitSpecial($v('pitType')))document.getElementById('pittagNo').value=$v('pittagNo').toUpperCase();runAllValidation();}
 
 function trySaveRecord(){
+  if(!sessionReady()){updateEntryGate();return;}
   if(missingFields().length){updateSaveState();return;}
   const issues=collectValidationIssues();
   const pitConflict=issues.find(i=>i.pitConflict);
@@ -1195,7 +1308,7 @@ function doSaveRecord(issues){
   const hasWarns=(issues||[]).some(i=>i.level==='warn');
   const record={id:Date.now(),sessionId:session.id,savedAt:new Date().toISOString(),
     date:$v('entryDate'),time:$v('entryTime'),
-    site:session.site,location:$v('location'),
+    site:session.site,trappingMethod:session.trappingMethod,
     species:$v('species').toUpperCase(),ringNo:$v('ringNo').toUpperCase(),
     ringType:$v('ringType'),age:$v('age'),sex:$v('sex'),sexingMethod:$v('sexingMethod'),
     wing:bioValue('wing'),weight:bioValue('weight'),fecalSample:$v('fecalSample'),
@@ -1206,7 +1319,6 @@ function doSaveRecord(issues){
   const btn=document.getElementById('saveBtn');
   btn.textContent='✓ Saved R'+activeRinger;saveFlashUntil=Date.now()+900;setTimeout(updateSaveState,950);
   ringerState[activeRinger]={};clearFormFields();stampDateTime();
-  document.getElementById('location').value=session.defaultLocation;
   document.getElementById('initials').value='';
   updateRingerPreview(activeRinger,getFormData());
   document.getElementById('valBanner').className='val-banner';
@@ -1219,7 +1331,6 @@ function clearFormFields(){
   setBio('wing','');setBio('weight','');syncPitLock();
   document.querySelectorAll('.flag').forEach(f=>{f.textContent='';f.className='flag';});
   document.querySelectorAll('#panel-entry input, #panel-entry select').forEach(e=>e.classList.remove('is-err','is-warn','is-ok'));
-  document.getElementById('location').value=session.defaultLocation;
   document.getElementById('valBanner').className='val-banner';
 }
 function clearForm(){clearFormFields();stampDateTime();document.getElementById('initials').value='';updateRingerPreview(activeRinger,getFormData());updateSaveState();}
@@ -1263,7 +1374,7 @@ function renderRecords(){
   if(!currentRecords.length){el.innerHTML='<div class="empty-state"><div class="em">📋</div><p>No entry records yet for this session</p></div>';return;}
   el.innerHTML=[...currentRecords].reverse().map(r=>{
     const detail=[r.ringNo||'—',r.age||'',r.sex||'',fmtBio(r.wing,'mm'),fmtBio(r.weight,'g'),r.pittagNo||''].filter(Boolean).join(' · ');
-    const rCol=r.ringer===1?'var(--r1)':r.ringer===2?'var(--r2)':'var(--text3)';
+    const rCol=r.ringer===1?'var(--r1)':r.ringer===2?'var(--r2)':r.ringer===3?'var(--r3)':'var(--text3)';
     const dotCls=r.hasErrors?'has-error':r.hasWarns?'has-warn':'';
     const statusSym=r.hasErrors?'⛔':r.hasWarns?'⚠':'✓',statusLbl=r.hasErrors?'Saved with errors':r.hasWarns?'Saved with warnings':'Clean';
     return '<div class="record-item" onclick="openRec('+r.id+')"><div class="record-badge">'+(r.ringType||'?')+'</div><div class="record-body"><div class="record-sp">'+(r.species||'—')+' <span style="color:'+rCol+';font-size:12px;font-weight:700">'+(r.initials||'')+'</span> <span style="color:var(--text3);font-size:12px">'+(r.time||'')+'</span></div><div class="record-detail">'+detail+'</div></div><div class="record-status '+dotCls+'" title="'+statusLbl+'" aria-label="'+statusLbl+'">'+statusSym+'</div></div>';
@@ -1273,24 +1384,128 @@ function renderRecords(){
 function openRec(id){
   const r=records.find(rec=>rec.id===id);if(!r)return;
   document.getElementById('recModalTitle').textContent=(r.species||'—')+' · '+(r.ringNo||'—');
-  const fields=[['Date',r.date],['Time',r.time],['Initials',r.initials],['Site',r.site],
-    ['Location',r.location],['Ring No',r.ringNo],['Ring Type',r.ringType],
+  const fields=[['Date',r.date],['Time',r.time],['Initials',r.initials],['Location',r.site||'—'],
+    ['Trapping method',r.trappingMethod||'—'],['Ring No',r.ringNo],['Ring Type',r.ringType],
     ['Species',r.species],['Age',r.age||'—'],['Sex',r.sex||'—'],['Sex Method',r.sexingMethod||'—'],
     ['Wing',fmtBio(r.wing,'mm')||'—'],['Weight',fmtBio(r.weight,'g')||'—'],
     ['Fecal',r.fecalSample||'—'],['PIT Tag',r.pittagNo||'—'],['PIT Type',r.pitType||'—'],
     ['Comment',r.comment||'—'],['Status',r.hasErrors?'⛔ Errors':r.hasWarns?'⚠ Warnings':'✓ Clean']];
   document.getElementById('recModalBody').innerHTML=fields.map(([k,v])=>'<div class="rec-field"><div class="rec-field-lbl">'+k+'</div><div class="rec-field-val">'+v+'</div></div>').join('');
   document.getElementById('recDeleteBtn').onclick=()=>deleteRec(id);
+  document.getElementById('recEditBtn').onclick=()=>startEditRec(id);
+  setRecModalMode(false);
   document.getElementById('recModal').classList.add('open');
 }
-function closeRecModal(){document.getElementById('recModal').classList.remove('open');}
+function closeRecModal(){editingId=null;document.getElementById('recModal').classList.remove('open');}
+
+// ═══ EDIT A RECORD (on the Records tab, separate from the Entry form) ═══
+let editingId=null;
+const ED_SELECTS=['ringType','pitType','age','sex','sexingMethod','fecalSample'];
+function setRecModalMode(editing){
+  document.getElementById('recModalBody').style.display=editing?'none':'';
+  document.getElementById('recEditBody').style.display=editing?'':'none';
+  document.getElementById('recViewBtns').style.display=editing?'none':'';
+  document.getElementById('recEditBtns').style.display=editing?'':'none';
+}
+// Set a dropdown, keeping a stored value that is no longer offered (such as an old code) selectable.
+function edSetSelect(id,val){
+  const el=document.getElementById(id);val=val==null?'':String(val);
+  if(val&&![...el.options].some(o=>o.value===val)){const o=document.createElement('option');o.value=val;o.textContent=val+' (stored value)';el.appendChild(o);}
+  el.value=val;
+}
+function edSetBio(f,v){
+  const missed=v===MISSED,inp=document.getElementById('ed-'+f);
+  document.getElementById('ed-'+f+'Status').value=missed?MISSED:'';
+  inp.value=missed?'':(v||'');inp.disabled=missed;inp.placeholder=missed?MISSED:'—';
+}
+function edSyncPit(){
+  const t=$v('ed-pitType'),inp=document.getElementById('ed-pittagNo'),special=isPitSpecial(t);
+  if(special)inp.value=t;else if(isPitSpecial(inp.value))inp.value='';
+  inp.disabled=special;
+}
+function startEditRec(id){
+  const r=records.find(rec=>rec.id===id);if(!r)return;
+  editingId=id;
+  ED_SELECTS.forEach(f=>{document.getElementById('ed-'+f).innerHTML=document.getElementById(f).innerHTML;});
+  document.getElementById('ed-initials').innerHTML=document.getElementById('initials').innerHTML;
+  edSetSelect('ed-initials',r.initials);
+  ED_SELECTS.forEach(f=>edSetSelect('ed-'+f,r[f]));
+  document.getElementById('ed-species').value=r.species||'';
+  document.getElementById('ed-ringNo').value=r.ringNo||'';
+  document.getElementById('ed-pittagNo').value=r.pittagNo||'';
+  document.getElementById('ed-comment').value=r.comment||'';
+  edSetBio('wing',r.wing);edSetBio('weight',r.weight);edSyncPit();
+  document.getElementById('recModalTitle').textContent='Editing '+(r.species||'—')+' · '+(r.ringNo||'—');
+  document.getElementById('edMeta').textContent='Entered '+r.date+' at '+(r.time||'—')+' · '+(r.site||'no site')+' · '+(r.trappingMethod||'no trapping method')+'. Date, time, site and trapping method belong to the session and are not changed by an edit.';
+  setRecModalMode(true);edValidate();
+}
+function cancelEditRec(){const id=editingId;editingId=null;if(id)openRec(id);else closeRecModal();}
+function edData(){
+  const r=records.find(rec=>rec.id===editingId)||{},pt=$v('ed-pitType');
+  return{initials:$v('ed-initials'),entryDate:r.date||'',entryTime:r.time||'',
+    species:$v('ed-species').toUpperCase().trim(),ringType:$v('ed-ringType'),ringNo:$v('ed-ringNo').toUpperCase().trim(),
+    pittagNo:isPitSpecial(pt)?pt:$v('ed-pittagNo').toUpperCase().trim(),pitType:pt,
+    age:$v('ed-age'),sex:$v('ed-sex'),sexingMethod:$v('ed-sexingMethod'),
+    wing:$v('ed-wingStatus')===MISSED?MISSED:$v('ed-wing'),weight:$v('ed-weightStatus')===MISSED?MISSED:$v('ed-weight'),
+    fecalSample:$v('ed-fecalSample'),comment:$v('ed-comment')};
+}
+function edValidate(){
+  if(editingId===null)return null;
+  ['wing','weight'].forEach(f=>{const missed=$v('ed-'+f+'Status')===MISSED,inp=document.getElementById('ed-'+f);if(missed)inp.value='';inp.disabled=missed;inp.placeholder=missed?MISSED:'—';});
+  edSyncPit();
+  const rec=records.find(r=>r.id===editingId),d=edData(),need=missingFields(d),issues=collectValidationIssues(d,editingId,rec?recKey(rec):null);
+  const errs=issues.filter(i=>i.level==='err'),warns=issues.filter(i=>i.level==='warn');
+  const banner=document.getElementById('edBanner');
+  if(errs.length){banner.textContent='⛔ '+errs.map(i=>i.msg).join('  ·  ');banner.className='val-banner show b-err';}
+  else if(warns.length){banner.textContent='⚠ '+warns.map(i=>i.msg).join('  ·  ');banner.className='val-banner show b-warn';}
+  else{banner.textContent='';banner.className='val-banner';}
+  const sn=document.getElementById('edNeeds');sn.textContent=need.length?'⚠ Needs: '+need.join(', '):'';sn.className='save-needs'+(need.length?' show':'');
+  document.getElementById('edSaveBtn').disabled=need.length>0;
+  return{d,need,issues};
+}
+// Re-checks the stored entries for a ring, each against what was known when it was caught, and updates their
+// status. Used after an edit or a delete, because correcting one capture can clear or raise flags on the others.
+function recheckRing(ringNo,skipId){
+  const key=(ringNo||'').toUpperCase();if(!key)return 0;
+  let changed=0;
+  records.forEach(r=>{
+    if(r.id===skipId||!r.ringNo||r.ringNo.toUpperCase()!==key)return;
+    const issues=collectValidationIssues({initials:r.initials,entryDate:r.date,species:r.species,ringType:r.ringType,ringNo:r.ringNo,
+      pittagNo:r.pittagNo,pitType:r.pitType,age:r.age,sex:r.sex,sexingMethod:r.sexingMethod,wing:r.wing,weight:r.weight,fecalSample:r.fecalSample},r.id,recKey(r));
+    const e=issues.some(i=>i.level==='err'),w=issues.some(i=>i.level==='warn');
+    if(!!r.hasErrors!==e||!!r.hasWarns!==w){r.hasErrors=e;r.hasWarns=w;changed++;}
+  });
+  return changed;
+}
+function trySaveEdit(){
+  const v=edValidate();if(!v||v.need.length)return;
+  const errs=v.issues.filter(i=>i.level==='err'),warns=v.issues.filter(i=>i.level==='warn');
+  if(errs.length){showConfirm('⛔ Errors flagged',errs.map(i=>i.msg).join('\n\n')+'\n\nSave changes anyway?',()=>applyEdit(v.d,v.issues));return;}
+  if(warns.length){showConfirm('⚠ Warnings',warns.map(i=>i.msg).join('\n\n')+'\n\nSave changes anyway?',()=>applyEdit(v.d,v.issues));return;}
+  applyEdit(v.d,v.issues);
+}
+// Overwrites the stored entry in place. Its id, session, date, time and slot are kept, and the ring series is not advanced.
+function applyEdit(d,issues){
+  const r=records.find(rec=>rec.id===editingId);if(!r)return;
+  const oldRing=r.ringNo;
+  Object.assign(r,{species:d.species,ringNo:d.ringNo,ringType:d.ringType,age:d.age,sex:d.sex,sexingMethod:d.sexingMethod,
+    wing:d.wing,weight:d.weight,fecalSample:d.fecalSample,initials:d.initials,pittagNo:d.pittagNo,pitType:d.pitType,
+    comment:d.comment,
+    hasErrors:issues.some(i=>i.level==='err'),hasWarns:issues.some(i=>i.level==='warn')});
+  let changed=recheckRing(r.ringNo,r.id);
+  if((oldRing||'').toUpperCase()!==(r.ringNo||'').toUpperCase())changed+=recheckRing(oldRing,r.id);
+  const ok=persist();
+  if(ok)downloadCSV([r],'entry_edit_'+fileTimestamp()+'.csv');
+  closeRecModal();renderRecords();updateStats();runAllValidation();
+  setRecordsStatus(ok?'Updated '+(r.species||'?')+' '+(r.ringNo||'')+' ('+(r.time||'')+').'+(changed?' Status re-checked on '+plural(changed,'other entry').replace('entrys','entries')+' for the same ring.':''):'Could not save the change to browser storage.',ok);
+}
 document.getElementById('recModal').addEventListener('click',e=>{if(e.target===document.getElementById('recModal'))closeRecModal();});
 function deleteRec(id){
   const r=records.find(rec=>rec.id===id);if(!r)return;
   const what=(r.species||'?')+' '+(r.ringNo||'(no ring)')+', '+(r.time||'')+', '+r.sessionId;
   twoStepDanger('Delete entry record','Delete this entry record?\n\n'+what,'This will permanently delete the entry record:\n\n'+what+'\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete entry',()=>{
-    records=records.filter(x=>x.id!==id);const ok=persist();
-    closeRecModal();renderRecords();updateStats();
+    records=records.filter(x=>x.id!==id);recheckRing(r.ringNo);const ok=persist();
+    closeRecModal();renderRecords();updateStats();runAllValidation();
     setRecordsStatus(ok?'Deleted 1 entry record ('+what+').':'Could not save the change to browser storage.',ok);
   });
 }
@@ -1449,8 +1664,8 @@ function fileTimestamp(){
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+'-'+pad(d.getMinutes())+'-'+pad(d.getSeconds());
 }
 function downloadCSV(rows,filename){
-  const headers=['sessionId','location','date','species','ringNo','ringType','age','sex','sexingMethod','wing','weight','fecalSample','time','initials','pittagNo','pitType','comment','site','savedAt','flagged'];
-  const csvRows=rows.map(r=>[r.sessionId,r.location,r.date,r.species,r.ringNo,r.ringType,r.age,r.sex,r.sexingMethod,r.wing,r.weight,r.fecalSample,r.time,r.initials,r.pittagNo,r.pitType,r.comment,r.site,r.savedAt,r.hasErrors?'ERROR':r.hasWarns?'WARN':''].map(v=>{const s=String(v===undefined||v===null?'':v);return(s.includes(',')||s.includes('"')||s.includes('\n'))?'"'+s.replace(/"/g,'""')+'"':s;}));
+  const headers=['sessionId','location','date','species','ringNo','ringType','age','sex','sexingMethod','wing','weight','fecalSample','time','initials','pittagNo','pitType','comment','trappingMethod','savedAt','flagged'];
+  const csvRows=rows.map(r=>[r.sessionId,r.site,r.date,r.species,r.ringNo,r.ringType,r.age,r.sex,r.sexingMethod,r.wing,r.weight,r.fecalSample,r.time,r.initials,r.pittagNo,r.pitType,r.comment,r.trappingMethod,r.savedAt,r.hasErrors?'ERROR':r.hasWarns?'WARN':''].map(v=>{const s=String(v===undefined||v===null?'':v);return(s.includes(',')||s.includes('"')||s.includes('\n'))?'"'+s.replace(/"/g,'""')+'"':s;}));
   const csv=[headers,...csvRows].map(r=>r.join(',')).join('\n');
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');
@@ -1470,7 +1685,7 @@ function closeNotice(){document.getElementById('noticeModal').classList.remove('
 // ═══ DATA TAB ═══
 let individualsShown=false,dangerYesCb=null,dangerNeedsType=false,dangerTimer=null;
 const IMPORT_WARNING='Do not delete entries or sessions until an updated individuals table has been imported. Deleted entries are no longer used for retrap checks.';
-function sessionHasDetails(x){return !!(x&&(x.site||x.defaultLocation||x.ringPrefix||x.ringLastNum));}
+function sessionHasDetails(x){return !!(x&&(x.site||x.trappingMethod||x.ringPrefix||x.ringLastNum));}
 function storedSessionIds(){
   const ids=new Set();
   Object.values(sessions).forEach(x=>{if(sessionHasDetails(x))ids.add(x.id);});
@@ -1535,8 +1750,8 @@ function finishDanger(okMsg){
 }
 function wipeEntries(){records=[];}
 function wipeSessions(){
-  sessions={};session=blankSession(today());ringerState={1:{},2:{}};
-  clearFormFields();stampDateTime();document.getElementById('location').value='';
+  sessions={};session=blankSession(today());ringerState={1:{},2:{},3:{}};
+  clearFormFields();stampDateTime();
 }
 function wipeReference(){importedIndividuals=[];importMeta={};ringers=[];speciesDB={};DEFAULT_SPECIES.forEach(sp=>{speciesDB[sp.code]=sp;});}
 function askClearEntries(){
@@ -1548,7 +1763,7 @@ function askClearSessions(){
   if(records.length){setDangerStatus('Clear Session Records is blocked: '+plural(records.length,'entry record')+' still belong to stored sessions. Clear Entry Records first.',false);return;}
   const n=storedSessionIds().length;
   if(!n){setDangerStatus('There are no session records to clear.',true);return;}
-  showDanger('Clear Session Records','This will permanently delete '+plural(n,'session record')+' (site, date, default location and ring series shortcut).\n\nReference data will be kept. A blank session for today will be started.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete sessions',false,()=>{wipeSessions();finishDanger('Cleared '+plural(n,'session record')+'.');});
+  showDanger('Clear Session Records','This will permanently delete '+plural(n,'session record')+' (site, date, trapping method and ring series shortcut).\n\nReference data will be kept. A blank session for today will be started.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete sessions',false,()=>{wipeSessions();finishDanger('Cleared '+plural(n,'session record')+'.');});
 }
 function askClearReference(){
   const ni=importedIndividuals.length,nr=ringers.length;
@@ -1570,6 +1785,11 @@ function toggleTheme(){
   applyTheme(t);
 }
 (function(){let t='dark';try{t=localStorage.getItem('qs_theme')||'dark';}catch(e){}applyTheme(t);})();
+(function(){try{slotCount=localStorage.getItem('qs_slots')==='3'?3:2;}catch(e){}applySlotCount();})();
+['input','change'].forEach(ev=>document.getElementById('recEditBody').addEventListener(ev,e=>{
+  const t=e.target;if(t&&ev==='input'&&['ed-species','ed-ringNo','ed-pittagNo'].indexOf(t.id)>=0&&!t.disabled)t.value=t.value.toUpperCase();
+  edValidate();
+}));
 </script>
 </body>
 </html>
