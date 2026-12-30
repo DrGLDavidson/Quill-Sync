@@ -17,7 +17,9 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 - [Field Use Guide](#field-use-guide)
 - [Validation Rules](#validation-rules)
 - [Data Fields](#data-fields)
+- [Tabs and Data Types](#tabs-and-data-types)
 - [Individuals Database](#individuals-database)
+- [Data Tab and Danger Zone](#data-tab-and-danger-zone)
 - [Species Reference](#species-reference)
 - [Age Code Logic](#age-code-logic)
 - [PIT Tag Scanning](#pit-tag-scanning)
@@ -37,7 +39,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 - **BTO EURING age code validation** — biologically impossible age codes flagged on retraps based on estimated hatch year and calendar year elapsed
 - **Individuals database** — import your existing individuals table from a CSV, or build it live from session records; retrap birds cross-checked automatically against history
 - **PIT tag barcode scanning** — rear camera scanner reads Code 128 barcodes directly into the PIT tag field; manual entry always available
-- **Dual ringer mode** — two simultaneous in-progress entries, toggled at the top of the screen; each ringer's data is held while the scribe switches between them
+- **Dual ringer mode** — two simultaneous in-progress entries, toggled from a bar below the tabs on the Entry tab; each ringer's data is held while the scribe switches between them
 - **Ring series shortcut** — set a prefix and last number used; the app auto-increments on each save
 - **Offline-first** — no internet connection required after first load; all data stored in browser localStorage
 - **CSV export** — one tap exports all session records to a UTF-8 CSV with BOM, compatible with Excel, R, and Python
@@ -52,7 +54,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 2. **Copy it to your tablet** (via USB, email, cloud sync, or any file transfer method)
 3. **Open it in Chrome or Safari** — tap the file in your file manager, or open your browser and navigate to the file
 4. **Optional: add to home screen** — in Chrome tap ⋮ → *Add to Home screen*; in Safari tap Share → *Add to Home Screen*. This gives a full-screen, app-like experience
-5. **Set up your session** — tap the Session tab and enter your site name, date, and default location; add your ringers and assign them to the toggle bar; set your ring series prefix and last number; tap **Save Session**
+5. **Set up your session** — tap the Session tab, tap **＋ New Session** and enter your site name, date, and default location; add your ringers and assign them to the toggle bar; set your ring series prefix and last number; tap **Save Session**
 6. **Import your individuals database** (if you have one) — see [Individuals Database](#individuals-database)
 7. **Start entering birds** on the Entry tab
 
@@ -69,14 +71,18 @@ On the **Session tab**:
 | Field | What to enter |
 |---|---|
 | Site Name | Your ringing station name — appears in exports |
-| Session Date | Pre-populated with today; change if needed |
+| Session Date | Pre-populated with today; change if needed. With Site Name, forms the session ID |
 | Default Location | e.g. "Mist nets, south ride" — pre-fills each entry's Location field |
 | Ringers Today | Add each ringer's initials and name |
 | Ringer 1 / Ringer 2 | Assign ringers to the toggle bar slots |
 | Ring Prefix | The letter prefix of your current ring series, e.g. `A` |
 | Last Number Used | The last ring number from your previous session |
 
-The Session Date is the session ID and must use `YYYY-MM-DD`. Sessions are stored separately as `Session_YYYY-MM-DD`. To reopen an existing session, select its date; its site, location, ring series, and assigned initials are loaded automatically. Select a new date to start a new session, complete the fields, and tap **Save Session**.
+A session is **one visit to one site on one date**. Its ID combines the date and the site, for example `Session_2026-12-01_Wicken-Fen` (spaces in the site name become hyphens). If you move to a different site on the same day, start a new session for it.
+
+- **Start a session:** under **Stored Sessions**, tap **＋ New Session**, enter the site name, date and default location, and tap **Create session**. A new session starts blank: assign ringers and set the ring series for it. If a session with that date and site already exists, it is made the current session instead.
+- **Switch session:** tap any session in the **Stored Sessions** list to make it the current session. The Entry, Records and Statistics views all follow the current session. If an entry is in progress, you are warned that switching will discard it.
+- **Editing site or date:** both can be edited until the first entry is saved in that session. After that they are locked, so that typing a new site cannot relabel birds already entered. Default location, ringers and ring series can be changed at any time; tap **Save Session** to keep changes.
 
 The Entry tab uses separate Date and Time fields. The date is the active session date, and the time comes from the device's local clock. Both work without an internet connection.
 
@@ -114,7 +120,7 @@ Flags are **advisory only** — they never block entry. You can always save a fl
 
 ### Switching Between Ringers
 
-The toggle bar below the header shows both ringers. Tap either side to switch. The current ringer's in-progress data is held while you work on the other bird — species and ring number are shown in the toggle bar so the scribe always knows who is who.
+The toggle bar sits below the main tabs and is shown only on the Entry tab. It shows both ringers. Tap either side to switch. The current ringer's in-progress data is held while you work on the other bird — species and ring number are shown in the toggle bar so the scribe always knows who is who.
 
 ---
 
@@ -143,8 +149,8 @@ The following fields are recorded per bird, and exported in this column order:
 
 | Field | Description |
 |---|---|
+| `sessionId` | Session ID, combining date and site, e.g. `Session_2026-12-01_Wicken-Fen` |
 | `location` | Net, trap, or area within site |
-| `sessionId` | Session date in `YYYY-MM-DD` format |
 | `date` | Date of capture (YYYY-MM-DD) |
 | `species` | BTO species code |
 | `ringNo` | BTO ring number |
@@ -166,16 +172,37 @@ The following fields are recorded per bird, and exported in this column order:
 
 ---
 
+## Tabs and Data Types
+
+The app has four tabs, in this order:
+
+| Tab | What it is for |
+|---|---|
+| Entry | Entering birds. The Ringer 1 / Ringer 2 toggle bar appears here only |
+| Records | The entry records for the **selected session only**. A heading shows the session ID and record count |
+| Session | The current session, the list of stored sessions, ringers, ring series shortcut, statistics and species reference |
+| Data | Everything stored on the device across **all sessions**: data summary, individuals import, and the Danger Zone |
+
+Quill Sync stores three types of data, and uses these names throughout the app:
+
+| Type | Definition |
+|---|---|
+| **Entry Records** | One per bird handled: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session |
+| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date, default location, ringer assignments and ring series shortcut. A session groups its entry records |
+| **Reference Data** | Shared across all sessions: imported individuals, the species reference list and the ringer list |
+
+---
+
 ## Individuals Database
 
-The Individuals tab shows a live view of all known birds, derived from two sources merged together:
+The individuals database holds all known birds, derived from two sources merged together. It is managed from the **Data tab**; tap **Show individuals** there to browse the full list (hidden by default):
 
 1. **Imported CSV** — your historical individuals table, generated by your post-processing pipeline (e.g. a Python script from previous seasons' data)
-2. **Session records** — birds entered this session are automatically added or updated
+2. **Entry records** — birds entered in any stored session are automatically added or updated
 
 ### Importing a Historical Individuals CSV
 
-On the **Individuals tab**, tap **Import CSV** and select your file. Column headers are matched flexibly (case-insensitive, spaces and punctuation ignored), so your Python output should be recognised automatically. The expected columns are:
+On the **Data tab**, tap **Import CSV** and select your file. Column headers are matched flexibly (case-insensitive, spaces and punctuation ignored), so your Python output should be recognised automatically. The expected columns are:
 
 | Column | Notes |
 |---|---|
@@ -204,9 +231,46 @@ The following fields in the Individuals view are **calculated automatically** an
 
 ---
 
+## Data Tab and Danger Zone
+
+The **Data tab** shows everything stored on the device, across all sessions.
+
+### Data Summary
+
+- Number of sessions stored (sessions with saved details or entry records)
+- Total number of entry records
+- Imported individuals and total individuals known
+- Date range of stored data
+- Reference data counts (imported individuals, species, ringers)
+- Approximate browser storage used
+
+### Danger Zone
+
+> **Do not delete entries or sessions until an updated individuals table has been imported.** Known individuals are built from the imported table plus the stored entry records, so deleted entries are no longer used for retrap checks.
+
+All destructive actions that affect every session live in the Danger Zone at the bottom of the Data tab. Each one opens a confirmation dialog stating exactly what will be deleted and that it cannot be undone, and each reports success or failure afterwards. Export anything you need first.
+
+| Action | What it deletes | What it keeps |
+|---|---|---|
+| Clear Entry Records | Every entry record in all sessions | Session records, reference data |
+| Clear Session Records | Every session record. Blocked while any entry records remain, so clear entry records first | Reference data |
+| Clear Reference Data | Imported individuals and the ringer list; the species reference list returns to its defaults | Entry records, session records |
+| Reset All | Entry records, session records and reference data. You must type `RESET` to confirm | Nothing |
+
+After session records are cleared, a blank session for today's date is started.
+
+### Deleting from the Records tab
+
+Two smaller deletions are available on the Records tab, for the current session only. Both show **two separate warnings, each needing its own tap**, and the final button is held for a moment so a double-tap cannot pass both.
+
+- **Delete one entry record:** tap the record, then **Delete**.
+- **Clear this session's entries:** the button below the record list. The session record itself is kept.
+
+---
+
 ## Species Reference
 
-Quill Sync ships with biometric ranges for 46 common British passerine and near-passerine species. These are used for wing and weight validation.
+Quill Sync ships with biometric ranges for 53 common British species, mostly passerines. These are used for wing and weight validation.
 
 To load the defaults, go to **Session → Species Reference → Load Defaults**.
 
@@ -214,7 +278,7 @@ You can add or edit species at any time using the form on the Session tab. Custo
 
 ### Default species included
 
-Blue Tit, Blackbird, Blackcap, Bullfinch, Chaffinch, Chiffchaff, Common Redpoll, Common Whitethroat, Dunnock, Fieldfare, Firecrest, Garden Warbler, Goldcrest, Goldfinch, Great Spotted Woodpecker, Great Tit, Greenfinch, House Sparrow, Lesser Redpoll, Lesser Whitethroat, Linnet, Long-tailed Tit, Marsh Tit, Mistle Thrush, Nuthatch, Pied Flycatcher, Reed Bunting, Reed Warbler, Redstart, Redwing, Robin, Sedge Warbler, Siskin, Song Thrush, Spotted Flycatcher, Stonechat, Swift, Treecreeper, Tree Sparrow, Wheatear, Whinchat, Willow Tit, Willow Warbler, Wood Warbler, Wren, Yellowhammer.
+Blackbird, Blackcap, Blue Tit, Bullfinch, Cetti's Warbler, Chaffinch, Chiffchaff, Coal Tit, Common Redpoll, Dunnock, Fieldfare, Firecrest, Garden Warbler, Goldcrest, Goldfinch, Great Spotted Woodpecker, Great Tit, Greenfinch, House Sparrow, Jackdaw, Jay, Kestrel, Lesser Redpoll, Lesser Whitethroat, Linnet, Long-tailed Tit, Magpie, Marsh Tit, Mistle Thrush, Nuthatch, Pied Flycatcher, Redstart, Redwing, Reed Bunting, Reed Warbler, Robin, Sedge Warbler, Siskin, Song Thrush, Sparrowhawk, Spotted Flycatcher, Stonechat, Swift, Tree Sparrow, Treecreeper, Wheatear, Whinchat, Whitethroat, Willow Tit, Willow Warbler, Wood Warbler, Wren, Yellowhammer.
 
 > **Note:** Biometric ranges are approximate field guides and should be reviewed against your own population data. They can be edited freely in the Species Reference panel.
 
@@ -272,9 +336,9 @@ The 📷 button on the PIT Tag field opens a camera overlay that scans **Code 12
 
 ## Dual Ringer Mode
 
-The toggle bar below the header shows two ringer slots. Each slot displays the ringer's initials and their current in-progress species and ring number.
+The toggle bar sits below the main tabs and is shown only while the Entry tab is selected. It shows two ringer slots. Each slot displays the ringer's initials and their current in-progress species and ring number.
 
-Tapping a slot switches the Entry form to that ringer's data. The other ringer's in-progress entry is held in memory — nothing is lost when switching. After saving a record, the form clears and is ready for that ringer's next bird, while the other ringer's parked data remains intact.
+Tapping a slot switches the Entry form to that ringer's data. The other ringer's in-progress entry is held in memory — nothing is lost when switching ringers or when moving to another tab and back. After saving a record, the form clears and is ready for that ringer's next bird, while the other ringer's parked data remains intact.
 
 **Setting up the toggle bar:**
 1. Go to Session → Ringers Today and add each ringer's initials and name
@@ -291,13 +355,13 @@ Every time an entry is saved with **Save ✓**, Quill Sync immediately downloads
 entry_save_YYYY-MM-DD-HH-MM-SS.csv
 ```
 
-This provides an individual backup for each saved record. To export all records currently stored for the session, open the **Records** tab and tap **⬇ Export CSV**. The file is named:
+This provides an individual backup for each saved record. To export all entry records in the current session, open the **Records** tab and tap **⬇ Export CSV**. A message confirms "Export started. Check the file is in Downloads." The app can start a download but cannot check that the file was saved, so always check. The file is named:
 
 ```
 Quill_Sync_Records_YYYY-MM-DD-HH-MM-SS.csv
 ```
 
-Both CSV types are UTF-8 encoded with a byte order mark (BOM) for correct Excel compatibility. The session export contains records for the currently selected session, including a `sessionId` column and a `flagged` column showing ERROR, WARN, or blank for each record.
+Both CSV types are UTF-8 encoded with a byte order mark (BOM) for correct Excel compatibility. The session export contains records for the current session, including a `sessionId` column (date and site), separate `date` and `site` columns, and a `flagged` column showing ERROR, WARN, or blank for each record.
 
 The browser chooses the download folder; the HTML file cannot specify an arbitrary filesystem path. Set the browser to ask where to save downloads, or configure a dedicated folder such as `Quill Sync/Entry Saves` and `Quill Sync/Session Exports`. Check that the file appears after each save and copy exports to a second device or drive when possible.
 
@@ -320,7 +384,7 @@ Quill Sync is designed to work without internet access in the field. All data is
 ## Technical Notes
 
 - **No server, no database, no accounts** — Quill Sync is a single static HTML file
-- **Storage:** browser `localStorage`, scoped to the file's origin. Sessions are stored under `qs_sessions` using keys such as `Session_2026-09-27`; records are stored under `qs_records` with a matching `sessionId`. Approximately 5MB limit — sufficient for thousands of records per session
+- **Storage:** browser `localStorage`, scoped to the file's origin. Sessions are stored under `qs_sessions` using keys such as `Session_2026-09-27_Wicken-Fen`; records are stored under `qs_records` with a matching `sessionId`. Data saved by earlier versions (sessions keyed by date only) is converted automatically on first load, using each entry's own date and site. Approximately 5MB limit — sufficient for thousands of records per session
 - **Compatibility:** tested in Chrome (Android and desktop) and Safari (iOS). Any modern browser from 2020 onwards should work
 - **Data persistence:** sessions and records survive browser restarts but will be lost if you clear browser site data. Export your CSV at the end of every session
 - **Multiple devices:** data does not sync between devices. Each device maintains its own independent record store. If two scribes are working on separate tablets, export and merge CSVs afterwards

@@ -156,6 +156,32 @@ select option{background:var(--surf2);}
 .empty-state{text-align:center;padding:36px 20px;color:var(--text3);}
 .empty-state .em{font-size:44px;margin-bottom:10px;}
 .empty-state p{margin:0;font-size:13px;}
+.scope-line{font-size:12px;font-weight:700;color:var(--text2);padding:2px 2px 0;}
+.data-note{font-size:12px;color:var(--text2);margin:0 0 8px;line-height:1.5;}
+.data-lines{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.7;}
+.data-defs{margin:0;}
+.data-defs dt{font-size:13px;font-weight:800;color:var(--text);margin-top:8px;}
+.data-defs dt:first-child{margin-top:0;}
+.data-defs dd{font-size:12px;color:var(--text2);margin:2px 0 0;line-height:1.5;}
+.data-status{font-size:12px;font-weight:600;padding:6px 9px;border-radius:5px;line-height:1.4;display:none;}
+.data-status.st-info{display:block;background:#1a2e3d;color:#80c8e8;}
+.data-status.st-ok{display:block;background:#1a3328;color:#80e0a8;}
+.data-status.st-err{display:block;background:#3d1a1a;color:#ff8888;}
+.session-id{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:8px;word-break:break-all;}
+.session-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;}
+.session-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;cursor:pointer;text-align:left;color:var(--text);font:inherit;width:100%;}
+.session-row.current{border-color:var(--accent);}
+.session-row-id{font-size:13px;font-weight:800;word-break:break-all;}
+.session-row-meta{font-size:11px;color:var(--text2);margin-top:2px;}
+.session-row-cur{font-size:11px;font-weight:800;color:var(--accent);flex-shrink:0;}
+input:disabled{opacity:.55;}
+.danger-card{border-color:var(--err);}
+.danger-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border);}
+.danger-text{flex:1;min-width:0;}
+.danger-name{font-size:14px;font-weight:800;}
+.danger-desc{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.4;}
+.danger-row .btn-danger{flex:0 0 92px;}
+.btn-danger:disabled{opacity:.4;cursor:not-allowed;}
 ::-webkit-scrollbar{width:3px;}
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
@@ -174,7 +200,14 @@ select option{background:var(--surf2);}
   <div class="session-chip" id="sessionChip">—</div>
 </header>
 
-<div class="ringer-bar">
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('entry')">Entry</button>
+  <button class="tab" onclick="showPanel('records')">Records</button>
+  <button class="tab" onclick="showPanel('session')">Session</button>
+  <button class="tab" onclick="showPanel('data')">Data</button>
+</div>
+
+<div class="ringer-bar" id="ringerBar">
   <button class="ringer-btn active-r1" id="toggleR1" onclick="setActiveRinger(1)">
     <div class="ringer-inner">
       <div class="ringer-dot r1-dot"></div>
@@ -187,13 +220,6 @@ select option{background:var(--surf2);}
       <div><div class="ringer-initials" id="r2-initials">R2</div><div class="ringer-preview" id="r2-preview">—</div></div>
     </div>
   </button>
-</div>
-
-<div class="tabs">
-  <button class="tab active" onclick="showPanel('entry')">Entry</button>
-  <button class="tab" onclick="showPanel('records')">Records</button>
-  <button class="tab" onclick="showPanel('individuals')">Individuals</button>
-  <button class="tab" onclick="showPanel('session')">Session</button>
 </div>
 
 <!-- ═══ ENTRY ═══ -->
@@ -357,32 +383,43 @@ select option{background:var(--surf2);}
       <p class="btn-help-text">Tap Refresh to populate the most recent saved records.</p>
     </div>
   </div>
+  <div class="scope-line" id="recordsHeading"></div>
   <div id="recordsList"></div>
-</div>
-
-<!-- ═══ INDIVIDUALS ═══ -->
-<div class="panel" id="panel-individuals">
-  <div class="card">
-    <div class="card-title">Import Historical Individuals</div>
-    <p style="font-size:12px;color:var(--text2);margin:0 0 8px">Upload a CSV from your Python script. Columns matched flexibly: Ring No, Species, Sex, First seen, Last seen, No. records, Ring type (first), Age (first), Hatch year (est.), Hatch year exact?, First location, PIT tag.</p>
-    <input type="file" id="importFile" accept=".csv" style="display:none" onchange="importIndividualsCSV(event)">
-    <div class="btn-row">
-      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📂 Import CSV</button>
-      <button class="btn btn-secondary" onclick="clearImportedIndividuals()">Clear Imported</button>
-    </div>
-    <div class="flag show f-info" id="importStatus" style="margin-top:8px;">No historical data imported yet</div>
+  <div class="btn-row" id="clearSessionEntriesRow" style="margin-top:6px;">
+    <button class="btn btn-danger" onclick="askClearSessionEntries()">Clear this session's entries</button>
   </div>
-  <div id="individualsList"></div>
+  <div class="data-status" id="recordsStatus"></div>
+  <div style="height:10px;"></div>
 </div>
 
 <!-- ═══ SESSION ═══ -->
 <div class="panel" id="panel-session">
   <div class="card">
-    <div class="card-title">Session Details</div>
+    <div class="card-title">Current Session</div>
+    <div class="session-id" id="currentSessionId"></div>
     <div class="form-grid">
       <div class="field"><label>Site Name</label><input type="text" id="siteName" placeholder="e.g. Wicken Fen"></div>
-      <div class="field"><label>Session Date</label><input type="date" id="sessionDate" onchange="selectSessionDate()"></div>
+      <div class="field"><label>Session Date</label><input type="date" id="sessionDate"></div>
       <div class="field span2"><label>Default Location</label><input type="text" id="defaultLocation" placeholder="e.g. Mist nets, south ride"></div>
+    </div>
+    <p class="data-note" id="sessionLockNote" style="margin:8px 0 0;"></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Stored Sessions</div>
+    <p class="data-note">A session is one visit to one site on one date. Tap a session to make it the current session.</p>
+    <div class="session-list" id="sessionList"></div>
+    <div style="margin-top:8px;"><button class="btn btn-secondary" id="newSessionBtn" onclick="toggleNewSession()">＋ New Session</button></div>
+    <div id="newSessionForm" style="display:none;margin-top:10px;">
+      <div class="form-grid">
+        <div class="field"><label>Site Name</label><input type="text" id="ns-site" placeholder="e.g. Wicken Fen"></div>
+        <div class="field"><label>Session Date</label><input type="date" id="ns-date"></div>
+        <div class="field span2"><label>Default Location</label><input type="text" id="ns-location" placeholder="e.g. Mist nets, south ride"></div>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-secondary" onclick="toggleNewSession()">Cancel</button>
+        <button class="btn btn-secondary" onclick="createSession()">Create session</button>
+      </div>
     </div>
   </div>
 
@@ -437,18 +474,70 @@ select option{background:var(--surf2);}
     <div style="margin-top:8px;" class="species-list" id="speciesRefList"></div>
   </div>
 
-  <div class="card">
-    <div class="card-title" style="color:var(--err)">Danger Zone</div>
-    <div class="btn-row">
-      <button class="btn btn-danger" onclick="clearAllRecords()">Clear Records</button>
-      <button class="btn btn-danger" onclick="resetAll()">Reset All</button>
-    </div>
-  </div>
   <div class="btn-row">
     <button class="btn btn-primary" id="saveSessionBtn" onclick="saveSession()">Save Session</button>
   </div>
   <div style="height:10px;"></div>
 </div>
+
+<!-- ═══ DATA ═══ -->
+<div class="panel" id="panel-data">
+  <div class="card">
+    <div class="card-title">Data Summary</div>
+    <p class="data-note">Everything stored on this device, across all sessions.</p>
+    <div class="stat-grid" id="dataSummary"></div>
+    <div class="data-lines" id="dataSummaryLines"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">What is stored</div>
+    <dl class="data-defs">
+      <dt>Entry Records</dt>
+      <dd>One per bird handled: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session.</dd>
+      <dt>Session Records</dt>
+      <dd>One per session date: site name, default location, ringer assignments and ring series shortcut. A session groups its entry records.</dd>
+      <dt>Reference Data</dt>
+      <dd>Shared across all sessions: imported individuals, the species reference list and the ringer list.</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Import Historical Individuals</div>
+    <p class="data-note">Upload a CSV from your Python script. Columns matched flexibly: Ring No, Species, Sex, First seen, Last seen, No. records, Ring type (first), Age (first), Hatch year (est.), Hatch year exact?, First location, PIT tag.</p>
+    <input type="file" id="importFile" accept=".csv" style="display:none" onchange="importIndividualsCSV(event)">
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📂 Import CSV</button>
+      <button class="btn btn-secondary" id="indToggleBtn" onclick="toggleIndividuals()">Show individuals</button>
+    </div>
+    <div class="data-status st-info" id="importStatus" style="margin-top:8px;">No historical data imported yet</div>
+  </div>
+  <div id="individualsList" style="display:none"></div>
+
+  <div class="card danger-card">
+    <div class="card-title" style="color:var(--err)">⚠ Danger Zone</div>
+    <p class="data-note">These actions permanently delete data from this device and cannot be undone. Export anything you need first.</p>
+    <p class="data-note" style="color:var(--err);font-weight:700;">Do not delete entries or sessions until an updated individuals table has been imported. Deleted entries are no longer used for retrap checks.</p>
+    <div class="danger-row">
+      <div class="danger-text"><div class="danger-name">Clear Entry Records</div><div class="danger-desc">Deletes every bird entry record in all sessions. Session records and reference data are kept.</div></div>
+      <button class="btn btn-danger" onclick="askClearEntries()">Clear</button>
+    </div>
+    <div class="danger-row">
+      <div class="danger-text"><div class="danger-name">Clear Session Records</div><div class="danger-desc">Deletes every session record. Entry records must be cleared first.</div></div>
+      <button class="btn btn-danger" onclick="askClearSessions()">Clear</button>
+    </div>
+    <div class="danger-row">
+      <div class="danger-text"><div class="danger-name">Clear Reference Data</div><div class="danger-desc">Deletes imported individuals and the ringer list, and returns the species reference list to its defaults.</div></div>
+      <button class="btn btn-danger" onclick="askClearReference()">Clear</button>
+    </div>
+    <div class="danger-row">
+      <div class="danger-text"><div class="danger-name">Reset All</div><div class="danger-desc">Deletes all entry records, session records and reference data. Irreversible.</div></div>
+      <button class="btn btn-danger" onclick="askResetAll()">Reset</button>
+    </div>
+    <div class="data-status" id="dangerStatus" style="margin-top:8px;"></div>
+  </div>
+  <div style="height:10px;"></div>
+</div>
+
 
 <!-- CAMERA MODAL -->
 <div class="modal-overlay" id="scanModal">
@@ -473,6 +562,28 @@ select option{background:var(--surf2);}
 </div>
 
 <!-- CONFIRM MODAL -->
+<div class="confirm-modal" id="noticeModal">
+  <div class="confirm-inner">
+    <div class="confirm-title" id="noticeTitle"></div>
+    <div class="confirm-msg" id="noticeMsg"></div>
+    <div class="btn-row"><button class="btn btn-secondary" onclick="closeNotice()">OK</button></div>
+  </div>
+</div>
+
+<div class="confirm-modal" id="dangerModal">
+  <div class="confirm-inner" style="border-color:var(--err)">
+    <div class="confirm-title" id="dangerTitle" style="color:var(--err)"></div>
+    <div class="confirm-msg" id="dangerMsg"></div>
+    <div id="dangerTypeWrap" style="display:none;margin-bottom:14px;">
+      <div class="field"><label>Type RESET to confirm</label><input type="text" id="dangerTypeInput" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="dangerTypeCheck()"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="dangerNo()">Cancel</button>
+      <button class="btn btn-danger" id="dangerYesBtn" onclick="dangerYes()">Delete</button>
+    </div>
+  </div>
+</div>
+
 <div class="confirm-modal" id="confirmModal">
   <div class="confirm-inner">
     <div class="confirm-title" id="confirmTitle"></div>
@@ -554,17 +665,18 @@ const DEFAULT_SPECIES=[
 ];
 
 let records=[],importedIndividuals=[],speciesDB={},ringers=[],sessions={};
-let session={site:'',date:today(),defaultLocation:'',ringPrefix:'',ringLastNum:'',assignedR1:'',assignedR2:''};
+let session=blankSession(today());
 let activeRinger=1,ringerState={1:{},2:{}};
 let confirmYesCb=null,pitReplaceContext=null;
 
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function nowTime(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
 function $v(id){const el=document.getElementById(id);return el?el.value:'';}
-function sessionId(date){return 'Session_'+date;}
-function blankSession(date){return{site:'',date:date||today(),defaultLocation:'',ringPrefix:'',ringLastNum:'',assignedR1:'',assignedR2:''};}
-function normaliseSession(data,date){return{...blankSession(date),...(data||{}),date:date||data?.date||today()};}
-
+function siteSlug(site){return (site||'').trim().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}_-]/gu,'')||'NoSite';}
+function makeSessionId(date,site){return 'Session_'+date+'_'+siteSlug(site);}
+function sessionIdFor(date,site){const want=makeSessionId(date,site).toLowerCase();return Object.keys(sessions).find(k=>k.toLowerCase()===want)||null;}
+function blankSession(date,site){const d=date||today(),st=(site||'').trim();return{id:makeSessionId(d,st),site:st,date:d,defaultLocation:'',ringPrefix:'',ringLastNum:'',assignedR1:'',assignedR2:''};}
+function normaliseSession(data){const d=data||{};const b=blankSession(d.date,d.site);return{...b,...d,id:b.id,site:b.site,date:b.date};}
 function getIndividuals(){
   const map={};
   importedIndividuals.forEach(ind=>{map[ind.ringNo.toUpperCase()]={...ind,fromImport:true};});
@@ -605,6 +717,19 @@ function ageValidityForRetrap(ind,retrapDateStr){
   return{valid,suggestion,yearsElapsed:elapsed,hatchYear};
 }
 
+function migrateSessions(legacy){
+  // Sessions used to be keyed by date only. They are now keyed by date and site.
+  const old=sessions;sessions={};
+  Object.values(old).forEach(x=>{if(!x||!x.date)return;const n=normaliseSession(x);if(!sessionIdFor(n.date,n.site))sessions[n.id]=n;});
+  if(legacy&&legacy.date&&!Object.keys(sessions).length){const n=normaliseSession(legacy);sessions[n.id]=n;}
+  records.forEach(r=>{
+    if(typeof r.sessionId==='string'&&r.sessionId.indexOf('Session_')===0&&sessions[r.sessionId])return;
+    const d=/^\d{4}-\d{2}-\d{2}$/.test(r.sessionId||'')?r.sessionId:(r.date||today());
+    let id=sessionIdFor(d,r.site);
+    if(!id){const n=blankSession(d,r.site);sessions[n.id]=n;id=n.id;}
+    r.sessionId=id;
+  });
+}
 function loadState(){
   try{
     records=JSON.parse(localStorage.getItem('qs_records')||'[]');
@@ -613,30 +738,29 @@ function loadState(){
     ringers=JSON.parse(localStorage.getItem('qs_ringers')||'[]');
     sessions=JSON.parse(localStorage.getItem('qs_sessions')||'{}');
     const legacy=JSON.parse(localStorage.getItem('qs_session')||'{}');
-    if(!Object.keys(sessions).length&&legacy.date){
-      session=normaliseSession(legacy,legacy.date);
-      sessions[sessionId(session.date)]={...session};
-    }else{
-      const savedId=localStorage.getItem('qs_active_session');
-      const available=Object.keys(sessions).sort();
-      const id=savedId&&sessions[savedId]?savedId:(available[available.length-1]||sessionId(today()));
-      session=normaliseSession(sessions[id],id.replace(/^Session_/,'')||today());
-    }
+    migrateSessions(legacy);
+    const savedId=localStorage.getItem('qs_active_session');
+    const available=Object.keys(sessions).sort();
+    let id=savedId&&sessions[savedId]?savedId:null;
+    if(!id&&legacy.date)id=sessionIdFor(legacy.date,legacy.site);
+    if(!id)id=available[available.length-1]||null;
+    session=id?normaliseSession(sessions[id]):blankSession(today());
     if(Object.keys(speciesDB).length===0)loadDefaultSpecies(true);
     persist();
   }catch(e){sessions={};session=blankSession(today());loadDefaultSpecies(true);}
 }
 function persist(){
   try{
-    sessions[sessionId(session.date)]={...session};
+    sessions[session.id]={...session};
     localStorage.setItem('qs_records',JSON.stringify(records));
     localStorage.setItem('qs_imported',JSON.stringify(importedIndividuals));
     localStorage.setItem('qs_species',JSON.stringify(speciesDB));
     localStorage.setItem('qs_ringers',JSON.stringify(ringers));
     localStorage.setItem('qs_session',JSON.stringify(session));
     localStorage.setItem('qs_sessions',JSON.stringify(sessions));
-    localStorage.setItem('qs_active_session',sessionId(session.date));
-  }catch(e){}
+    localStorage.setItem('qs_active_session',session.id);
+    return true;
+  }catch(e){return false;}
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
@@ -654,27 +778,88 @@ function populateSessionFields(){
   document.getElementById('defaultLocation').value=session.defaultLocation;
   document.getElementById('ringPrefix').value=session.ringPrefix;
   document.getElementById('ringLastNum').value=session.ringLastNum;
-  updateSessionSaveButton();
+  updateSessionLock();
 }
-function updateSessionSaveButton(){const btn=document.getElementById('saveSessionBtn');if(btn)btn.textContent='Save '+sessionId(session.date);}
-function selectSessionDate(){
-  const date=$v('sessionDate')||today();
-  session=normaliseSession(sessions[sessionId(date)],date);
+function updateSessionLock(){
+  const n=recordsForSession().length,locked=n>0;
+  document.getElementById('currentSessionId').textContent=session.id;
+  const site=document.getElementById('siteName'),date=document.getElementById('sessionDate');
+  if(locked){site.value=session.site;date.value=session.date;}
+  site.disabled=locked;date.disabled=locked;
+  document.getElementById('sessionLockNote').textContent=locked?'Site and date are locked because this session has '+plural(n,'entry record')+'. To ring at another site or on another date, start a new session.':'Site and date can be edited until the first entry is saved in this session.';
+}
+function renderSessionList(){
+  const el=document.getElementById('sessionList');if(!el)return;
+  const counts={};records.forEach(r=>{counts[r.sessionId]=(counts[r.sessionId]||0)+1;});
+  const ids=Object.keys(sessions).sort((a,b)=>(sessions[b].date+b).localeCompare(sessions[a].date+a));
+  el.innerHTML='';
+  ids.forEach(id=>{
+    const x=sessions[id],cur=id===session.id;
+    const row=document.createElement('button');row.type='button';row.className='session-row'+(cur?' current':'');
+    const left=document.createElement('div');
+    const a=document.createElement('div');a.className='session-row-id';a.textContent=id;
+    const b=document.createElement('div');b.className='session-row-meta';b.textContent=(x.site||'No site')+' · '+x.date+' · '+plural(counts[id]||0,'entry record');
+    left.appendChild(a);left.appendChild(b);row.appendChild(left);
+    if(cur){const c=document.createElement('div');c.className='session-row-cur';c.textContent='Current session';row.appendChild(c);}
+    else row.onclick=()=>askSwitchSession(id);
+    el.appendChild(row);
+  });
+}
+function hasEntryInProgress(){
+  const cur=getFormData(),oth=ringerState[activeRinger===1?2:1]||{};
+  return !!(cur.species||cur.ringNo||oth.species||oth.ringNo);
+}
+function askSwitchSession(id){
+  if(!sessions[id]||id===session.id)return;
+  if(hasEntryInProgress()){showDanger('Switch session?','There is an unsaved entry in progress on the Entry tab. Switching session will discard it.','Switch session',false,()=>setCurrentSession(id));return;}
+  setCurrentSession(id);
+}
+function setCurrentSession(id){
+  if(!sessions[id])return;
+  session=normaliseSession(sessions[id]);
   ringerState={1:{},2:{}};
+  persist();
   populateSessionFields();populateRingerAssignDropdowns();updateSessionChip();updateRingerBar();
-  clearFormFields();stampDateTime();document.getElementById('initials').value=session.assignedR1||'';
+  clearFormFields();stampDateTime();
+  document.getElementById('location').value=session.defaultLocation;
+  document.getElementById('initials').value=(activeRinger===1?session.assignedR1:session.assignedR2)||'';
   updateRingerPreview(activeRinger,getFormData());runAllValidation();
+  updateStats();renderRecords();renderSessionList();
+}
+function toggleNewSession(){
+  const f=document.getElementById('newSessionForm'),open=f.style.display==='none';
+  f.style.display=open?'':'none';
+  if(open){document.getElementById('ns-site').value='';document.getElementById('ns-date').value=today();document.getElementById('ns-location').value='';}
+}
+function createSession(){
+  const site=$v('ns-site').trim(),date=$v('ns-date')||today(),loc=$v('ns-location').trim();
+  if(!site){showNotice('Site name needed','Enter a site name for the new session.');return;}
+  const existing=sessionIdFor(date,site);
+  const go=()=>{
+    document.getElementById('newSessionForm').style.display='none';
+    if(existing){setCurrentSession(existing);showNotice('Session already exists',existing+' already exists, so it has been made the current session.');return;}
+    const n=blankSession(date,site);n.defaultLocation=loc;sessions[n.id]=n;setCurrentSession(n.id);
+  };
+  if(hasEntryInProgress()){showDanger('Start new session?','There is an unsaved entry in progress on the Entry tab. Starting a new session will discard it.','Start new session',false,go);return;}
+  go();
 }
 function saveSession(){
-  const date=$v('sessionDate')||today();
-  session=normaliseSession({site:$v('siteName'),date,defaultLocation:$v('defaultLocation'),
-    ringPrefix:$v('ringPrefix').toUpperCase(),ringLastNum:$v('ringLastNum'),
-    assignedR1:session.assignedR1,assignedR2:session.assignedR2},date);
-  sessions[sessionId(date)]={...session};
-  persist();populateSessionFields();updateSessionChip();populateRingerAssignDropdowns();updateRingerBar();
+  const locked=recordsForSession().length>0;
+  const site=locked?session.site:$v('siteName').trim(),date=locked?session.date:($v('sessionDate')||today());
+  const newId=makeSessionId(date,site);
+  if(newId!==session.id){
+    const clash=sessionIdFor(date,site);
+    if(clash&&clash!==session.id){populateSessionFields();showNotice('Session already exists',clash+' already exists. Tap it under Stored Sessions to make it the current session.');return;}
+    delete sessions[session.id];
+  }
+  session=normaliseSession({...session,site,date,defaultLocation:$v('defaultLocation'),
+    ringPrefix:$v('ringPrefix').toUpperCase(),ringLastNum:$v('ringLastNum')});
+  const ok=persist();
+  populateSessionFields();updateSessionChip();populateRingerAssignDropdowns();updateRingerBar();renderSessionList();
+  stampDateTime();
   document.getElementById('location').value=session.defaultLocation;
   document.getElementById('initials').value=session.assignedR1||'';
-  alert('Saved '+sessionId(date));
+  showNotice(ok?'Session saved':'Could not save',ok?'Saved '+session.id:'The session could not be saved to browser storage.');
 }
 function updateSessionChip(){document.getElementById('sessionChip').innerHTML=(session.site||'No site')+'<br>'+(session.date||today());}
 
@@ -682,11 +867,12 @@ function showPanel(id){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('panel-'+id).classList.add('active');
-  const tabs=['entry','records','individuals','session'];
+  const tabs=['entry','records','session','data'];
   document.querySelectorAll('.tab')[tabs.indexOf(id)].classList.add('active');
+  document.getElementById('ringerBar').style.display=id==='entry'?'':'none';
   if(id==='records')renderRecords();
-  if(id==='individuals')renderIndividuals();
-  if(id==='session'){updateStats();renderSpeciesRef();renderRingerList();}
+  if(id==='data')renderDataTab();
+  if(id==='session'){updateStats();renderSpeciesRef();renderRingerList();updateSessionLock();renderSessionList();}
 }
 
 function setActiveRinger(n){
@@ -784,7 +970,7 @@ function collectValidationIssues(){
   if(AGE_UNUSUAL.has(age))issues.push({level:'warn',msg:'Age '+age+' is unusual in this field context — are you sure?',field:'age'});
   if(ringType==='N'&&ring){
     if(ind)issues.push({level:'err',msg:'Ring '+ring+' already known — first seen '+(ind.firstSeen||'?')+' as '+(ind.species||'?'),field:'ring'});
-    else if(recordsForSession().some(r=>r.ringNo&&r.ringNo.toUpperCase()===ring))issues.push({level:'err',msg:'Ring '+ring+' already in '+sessionId(session.date),field:'ring'});
+    else if(recordsForSession().some(r=>r.ringNo&&r.ringNo.toUpperCase()===ring))issues.push({level:'err',msg:'Ring '+ring+' already in '+session.id,field:'ring'});
   }
   if(ringType==='R'&&ring){
     if(!ind){issues.push({level:'warn',msg:'Ring '+ring+' not found in individuals — verify ring number',field:'ring'});}
@@ -857,7 +1043,7 @@ function trySaveRecord(){
 function doSaveRecord(issues){
   const hasErrors=(issues||[]).some(i=>i.level==='err');
   const hasWarns=(issues||[]).some(i=>i.level==='warn');
-  const record={id:Date.now(),sessionId:session.date,savedAt:new Date().toISOString(),
+  const record={id:Date.now(),sessionId:session.id,savedAt:new Date().toISOString(),
     date:$v('entryDate'),time:$v('entryTime'),
     site:session.site,location:$v('location'),
     species:$v('species').toUpperCase(),ringNo:$v('ringNo').toUpperCase(),
@@ -917,11 +1103,13 @@ function advanceRingSeries(){
   document.getElementById('ringLastNum').value=session.ringLastNum;persist();
 }
 
-function recordsForSession(){return records.filter(r=>(r.sessionId||r.date)===session.date);}
+function recordsForSession(){return records.filter(r=>r.sessionId===session.id);}
 function renderRecords(){
   const el=document.getElementById('recordsList');
   const currentRecords=recordsForSession();
-  if(!currentRecords.length){el.innerHTML='<div class="empty-state"><div class="em">📋</div><p>No records yet for '+sessionId(session.date)+'</p></div>';return;}
+  document.getElementById('recordsHeading').textContent=session.id+' · '+currentRecords.length+' entry record'+(currentRecords.length===1?'':'s')+' (selected session only)';
+  document.getElementById('clearSessionEntriesRow').style.display=currentRecords.length?'':'none';
+  if(!currentRecords.length){el.innerHTML='<div class="empty-state"><div class="em">📋</div><p>No entry records yet for this session</p></div>';return;}
   el.innerHTML=[...currentRecords].reverse().map(r=>{
     const detail=[r.ringNo||'—',r.age||'',r.sex||'',r.wing?r.wing+'mm':'',r.weight?r.weight+'g':'',r.pittagNo||''].filter(Boolean).join(' · ');
     const rCol=r.ringer===1?'var(--r1)':r.ringer===2?'var(--r2)':'var(--text3)';
@@ -945,10 +1133,29 @@ function openRec(id){
 }
 function closeRecModal(){document.getElementById('recModal').classList.remove('open');}
 document.getElementById('recModal').addEventListener('click',e=>{if(e.target===document.getElementById('recModal'))closeRecModal();});
-function deleteRec(id){if(!confirm('Delete this record?'))return;records=records.filter(r=>r.id!==id);persist();renderRecords();updateStats();closeRecModal();}
+function deleteRec(id){
+  const r=records.find(rec=>rec.id===id);if(!r)return;
+  const what=(r.species||'?')+' '+(r.ringNo||'(no ring)')+', '+(r.time||'')+', '+r.sessionId;
+  twoStepDanger('Delete entry record','Delete this entry record?\n\n'+what,'This will permanently delete the entry record:\n\n'+what+'\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete entry',()=>{
+    records=records.filter(x=>x.id!==id);const ok=persist();
+    closeRecModal();renderRecords();updateStats();
+    setRecordsStatus(ok?'Deleted 1 entry record ('+what+').':'Could not save the change to browser storage.',ok);
+  });
+}
+function setRecordsStatus(msg,ok){const el=document.getElementById('recordsStatus');el.textContent=msg;el.className='data-status '+(ok?'st-ok':'st-err');}
+function askClearSessionEntries(){
+  const n=recordsForSession().length,id=session.id;if(!n)return;
+  twoStepDanger('Clear this session\'s entries','Delete all '+plural(n,'entry record')+' in '+id+'?\n\nOther sessions are not affected.','This will permanently delete '+plural(n,'entry record')+' from '+id+'. The session record itself is kept.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete entries',()=>{
+    records=records.filter(r=>r.sessionId!==id);const ok=persist();
+    renderRecords();updateStats();
+    setRecordsStatus(ok?'Cleared '+plural(n,'entry record')+' from '+id+'.':'Could not save the change to browser storage.',ok);
+  });
+}
 
 function renderIndividuals(){
   const el=document.getElementById('individualsList');
+  if(!individualsShown){el.style.display='none';el.innerHTML='';return;}
+  el.style.display='';
   const inds=getIndividuals();const keys=Object.keys(inds).sort();
   if(!keys.length){el.innerHTML='<div class="empty-state"><div class="em">🔖</div><p>No individuals yet. Import a CSV or start recording birds.</p></div>';return;}
   el.innerHTML=keys.map(k=>{
@@ -990,7 +1197,7 @@ function importIndividualsCSV(event){
       const idx=importedIndividuals.findIndex(i=>i.ringNo===newInd.ringNo);
       if(idx>=0)importedIndividuals[idx]={...newInd};else importedIndividuals.push(newInd);
     });
-    persist();updateImportStatus();alert('Imported '+imported.length+' individual(s).');event.target.value='';renderIndividuals();
+    persist();updateImportStatus();alert('Imported '+imported.length+' individual(s).');event.target.value='';renderDataTab();
   };
   reader.readAsText(file);
 }
@@ -1001,10 +1208,9 @@ function parseCSVRow(row){
 }
 function updateImportStatus(){
   const el=document.getElementById('importStatus');
-  if(!importedIndividuals.length){el.textContent='No historical data imported yet';el.className='flag show f-info';return;}
-  el.textContent=importedIndividuals.length+' individual(s) imported';el.className='flag show f-ok';
+  if(!importedIndividuals.length){el.textContent='No historical data imported yet';el.className='data-status st-info';return;}
+  el.textContent=importedIndividuals.length+' individual(s) imported';el.className='data-status st-ok';
 }
-function clearImportedIndividuals(){if(!confirm('Clear all '+importedIndividuals.length+' imported individuals?'))return;importedIndividuals=[];persist();updateImportStatus();renderIndividuals();}
 
 function loadDefaultSpecies(silent){DEFAULT_SPECIES.forEach(sp=>{speciesDB[sp.code]=sp;});persist();if(!silent){renderSpeciesRef();alert('Loaded '+Object.keys(speciesDB).length+' species');}}
 function addSpecies(){
@@ -1057,17 +1263,114 @@ function fileTimestamp(){
 }
 function downloadCSV(rows,filename){
   const headers=['sessionId','location','date','species','ringNo','ringType','age','sex','sexingMethod','wing','weight','fecalSample','time','initials','pittagNo','pitType','comment','site','savedAt','flagged'];
-  const csvRows=rows.map(r=>[r.sessionId||r.date,r.location,r.date,r.species,r.ringNo,r.ringType,r.age,r.sex,r.sexingMethod,r.wing,r.weight,r.fecalSample,r.time,r.initials,r.pittagNo,r.pitType,r.comment,r.site,r.savedAt,r.hasErrors?'ERROR':r.hasWarns?'WARN':''].map(v=>{const s=String(v===undefined||v===null?'':v);return(s.includes(',')||s.includes('"')||s.includes('\n'))?'"'+s.replace(/"/g,'""')+'"':s;}));
+  const csvRows=rows.map(r=>[r.sessionId,r.location,r.date,r.species,r.ringNo,r.ringType,r.age,r.sex,r.sexingMethod,r.wing,r.weight,r.fecalSample,r.time,r.initials,r.pittagNo,r.pitType,r.comment,r.site,r.savedAt,r.hasErrors?'ERROR':r.hasWarns?'WARN':''].map(v=>{const s=String(v===undefined||v===null?'':v);return(s.includes(',')||s.includes('"')||s.includes('\n'))?'"'+s.replace(/"/g,'""')+'"':s;}));
   const csv=[headers,...csvRows].map(r=>r.join(',')).join('\n');
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');
   a.href=url;a.download=filename;
   a.click();URL.revokeObjectURL(url);
 }
-function exportCSV(){downloadCSV(recordsForSession(),'Quill_Sync_Records_'+fileTimestamp()+'.csv');}
+function exportCSV(){
+  const rows=recordsForSession();
+  if(!rows.length){showNotice('Nothing to export','There are no entry records in '+session.id+'.');return;}
+  downloadCSV(rows,'Quill_Sync_Records_'+fileTimestamp()+'.csv');
+  showNotice('Export started','Export started. Check the file is in Downloads.');
+}
+function showNotice(title,msg){document.getElementById('noticeTitle').textContent=title;document.getElementById('noticeMsg').textContent=msg;document.getElementById('noticeModal').classList.add('open');}
+function closeNotice(){document.getElementById('noticeModal').classList.remove('open');}
 
-function clearAllRecords(){const currentRecords=recordsForSession();if(!confirm('Delete all '+currentRecords.length+' records from '+sessionId(session.date)+'?'))return;records=records.filter(r=>(r.sessionId||r.date)!==session.date);persist();renderRecords();updateStats();}
-function resetAll(){if(!confirm('Reset everything including imported individuals?'))return;records=[];importedIndividuals=[];speciesDB={};ringers=[];persist();loadDefaultSpecies(true);renderRecords();renderRingerList();populateInitialsDropdown();updateStats();updateImportStatus();}
+
+// ═══ DATA TAB ═══
+let individualsShown=false,dangerYesCb=null,dangerNeedsType=false,dangerTimer=null;
+const IMPORT_WARNING='Do not delete entries or sessions until an updated individuals table has been imported. Deleted entries are no longer used for retrap checks.';
+function sessionHasDetails(x){return !!(x&&(x.site||x.defaultLocation||x.ringPrefix||x.ringLastNum||x.assignedR1||x.assignedR2));}
+function storedSessionIds(){
+  const ids=new Set();
+  Object.values(sessions).forEach(x=>{if(sessionHasDetails(x))ids.add(x.id);});
+  records.forEach(r=>{if(r.sessionId)ids.add(r.sessionId);});
+  return [...ids];
+}
+function storedDates(){
+  const dates=new Set();
+  Object.values(sessions).forEach(x=>{if(sessionHasDetails(x))dates.add(x.date);});
+  records.forEach(r=>{if(r.date)dates.add(r.date);});
+  return [...dates].sort();
+}
+function storageUsedText(){
+  try{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('qs_')===0)n+=k.length+(localStorage.getItem(k)||'').length;}
+    const kb=n/1024;return (kb<1024?kb.toFixed(kb<10?1:0)+' KB':(kb/1024).toFixed(2)+' MB')+' of about 5 MB';}catch(e){return 'unavailable';}
+}
+function plural(n,w){return n+' '+w+(n===1?'':'s');}
+function renderDataSummary(){
+  const dates=storedDates();
+  const box=(n,l)=>'<div class="stat-box"><div class="stat-num">'+n+'</div><div class="stat-lbl">'+l+'</div></div>';
+  document.getElementById('dataSummary').innerHTML=box(storedSessionIds().length,'Sessions')+box(records.length,'Entry records')+box(importedIndividuals.length,'Imported individuals')+box(Object.keys(getIndividuals()).length,'Individuals known');
+  const range=!dates.length?'no data stored':dates.length===1?dates[0]:dates[0]+' to '+dates[dates.length-1];
+  document.getElementById('dataSummaryLines').innerHTML='<div><b>Date range:</b> '+range+'</div><div><b>Reference data:</b> '+plural(importedIndividuals.length,'imported individual')+', '+Object.keys(speciesDB).length+' species, '+plural(ringers.length,'ringer')+'</div><div><b>Storage used:</b> '+storageUsedText()+'</div>';
+}
+function renderDataTab(){
+  renderDataSummary();updateImportStatus();
+  document.getElementById('indToggleBtn').textContent=(individualsShown?'Hide':'Show')+' individuals ('+Object.keys(getIndividuals()).length+')';
+  renderIndividuals();
+}
+function toggleIndividuals(){individualsShown=!individualsShown;renderDataTab();}
+function setDangerStatus(msg,ok){const el=document.getElementById('dangerStatus');el.textContent=msg;el.className='data-status '+(ok?'st-ok':'st-err');}
+function showDanger(title,msg,yesLabel,needsType,yesCb,delayMs){
+  document.getElementById('dangerTitle').textContent=title;
+  document.getElementById('dangerMsg').textContent=msg;
+  dangerNeedsType=!!needsType;dangerYesCb=yesCb;
+  document.getElementById('dangerTypeWrap').style.display=needsType?'':'none';
+  document.getElementById('dangerTypeInput').value='';
+  const btn=document.getElementById('dangerYesBtn');btn.textContent=yesLabel;btn.disabled=dangerNeedsType||!!delayMs;
+  clearTimeout(dangerTimer);
+  if(delayMs&&!dangerNeedsType)dangerTimer=setTimeout(()=>{btn.disabled=false;},delayMs);
+  document.getElementById('dangerModal').classList.add('open');
+}
+// Two separate warnings, each needing its own tap. The second button is held briefly so a double-tap cannot pass both.
+function twoStepDanger(title,msg1,msg2,yesLabel,cb){
+  showDanger(title+' (1 of 2)',msg1,'Continue',false,()=>showDanger(title+' (2 of 2)',msg2,yesLabel,false,cb,800));
+}
+function dangerTypeCheck(){document.getElementById('dangerYesBtn').disabled=dangerNeedsType&&document.getElementById('dangerTypeInput').value.trim()!=='RESET';}
+function dangerNo(){clearTimeout(dangerTimer);document.getElementById('dangerModal').classList.remove('open');dangerYesCb=null;}
+function dangerYes(){
+  if(document.getElementById('dangerYesBtn').disabled)return;
+  if(dangerNeedsType&&document.getElementById('dangerTypeInput').value.trim()!=='RESET')return;
+  document.getElementById('dangerModal').classList.remove('open');
+  const cb=dangerYesCb;dangerYesCb=null;if(cb)cb();
+}
+function refreshAfterDataChange(){
+  populateSessionFields();updateSessionChip();populateInitialsDropdown();populateRingerAssignDropdowns();
+  renderRingerList();updateRingerBar();updateStats();renderRecords();renderSpeciesRef();renderSessionList();renderDataTab();runAllValidation();
+}
+function finishDanger(okMsg){
+  const ok=persist();refreshAfterDataChange();
+  setDangerStatus(ok?okMsg:'Could not save the change to browser storage. Reload the page and check the Data Summary before continuing.',ok);
+}
+function wipeEntries(){records=[];}
+function wipeSessions(){
+  sessions={};session=blankSession(today());ringerState={1:{},2:{}};
+  clearFormFields();stampDateTime();document.getElementById('location').value='';
+}
+function wipeReference(){importedIndividuals=[];ringers=[];speciesDB={};DEFAULT_SPECIES.forEach(sp=>{speciesDB[sp.code]=sp;});}
+function askClearEntries(){
+  if(!records.length){setDangerStatus('There are no entry records to clear.',true);return;}
+  const n=records.length,ns=new Set(records.map(r=>r.sessionId)).size;
+  showDanger('Clear Entry Records','This will permanently delete '+plural(n,'entry record')+' from '+plural(ns,'session')+'.\n\nSession records and reference data will be kept.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete entries',false,()=>{wipeEntries();finishDanger('Cleared '+plural(n,'entry record')+'. Session records were kept.');});
+}
+function askClearSessions(){
+  if(records.length){setDangerStatus('Clear Session Records is blocked: '+plural(records.length,'entry record')+' still belong to stored sessions. Clear Entry Records first.',false);return;}
+  const n=storedSessionIds().length;
+  if(!n){setDangerStatus('There are no session records to clear.',true);return;}
+  showDanger('Clear Session Records','This will permanently delete '+plural(n,'session record')+' (site, default location, ringer assignments and ring series shortcut).\n\nReference data will be kept. A blank session for today will be started.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete sessions',false,()=>{wipeSessions();finishDanger('Cleared '+plural(n,'session record')+'.');});
+}
+function askClearReference(){
+  const ni=importedIndividuals.length,nr=ringers.length;
+  showDanger('Clear Reference Data','This will permanently delete '+plural(ni,'imported individual')+' and '+plural(nr,'ringer')+', and return the species reference list to its defaults (any species you added or edited will be lost).\n\nEntry records and session records will be kept.\n\nThis cannot be undone.','Delete reference data',false,()=>{wipeReference();finishDanger('Cleared reference data: '+plural(ni,'imported individual')+' and '+plural(nr,'ringer')+' removed, species list returned to defaults.');});
+}
+function askResetAll(){
+  const n=records.length,ns=storedSessionIds().length;
+  showDanger('Reset All','This will permanently delete EVERYTHING stored on this device:\n\n• '+plural(n,'entry record')+'\n• '+plural(ns,'session record')+'\n• all reference data ('+plural(importedIndividuals.length,'imported individual')+', '+plural(ringers.length,'ringer')+', species edits)\n\n'+IMPORT_WARNING+'\n\nThis is irreversible.','Reset everything',true,()=>{wipeEntries();wipeSessions();wipeReference();finishDanger('Reset complete. All entry records, session records and reference data were deleted.');});
+}
 </script>
 </body>
 </html>
