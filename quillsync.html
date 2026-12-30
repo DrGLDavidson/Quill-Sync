@@ -11,7 +11,7 @@
   --bg:#111614;--surf:#1c2220;--surf2:#242e2b;--surf3:#2c3834;
   --border:#354340;--accent:#5dbe8a;--accent2:#3d9e6a;
   --r1:#4a9ede;--r1-dim:#1a3550;--r2:#de7a4a;--r2-dim:#50281a;
-  --warn:#e8b84a;--err:#d94f4f;--ok:#5dbe8a;
+  --warn:#f2d14a;--err:#d94f4f;--ok:#56c7c0;
   --text:#e2ece6;--text2:#8aab96;--text3:#536860;--placeholder:#b8c2bc;
   --radius:10px;
   box-sizing:border-box;
@@ -46,7 +46,8 @@ header{background:var(--surf);border-bottom:1px solid var(--border);padding:7px 
 
 /* TABS */
 .tabs{display:flex;background:var(--surf);border-bottom:1px solid var(--border);flex-shrink:0;}
-.tab{flex:1;padding:9px 2px;text-align:center;font-size:12px;font-weight:600;color:var(--placeholder);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;}
+.tab{flex:1;padding:13px 2px;text-align:center;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;}
+.tab{border-bottom-width:3px;}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
 
 /* PANELS */
@@ -74,14 +75,14 @@ select option{background:var(--surf2);}
 .flag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;display:none;line-height:1.4;}
 .flag.show{display:block;}
 .flag.f-err{background:#3d1a1a;color:#ff8888;}
-.flag.f-warn{background:#3d2e10;color:#ffd080;}
-.flag.f-ok{background:#1a3328;color:#80e0a8;}
+.flag.f-warn{background:#3d3410;color:#ffe08a;}
+.flag.f-ok{background:#16343a;color:#8fe3dc;}
 .flag.f-info{background:#1a2e3d;color:#80c8e8;}
 
 .val-banner{border-radius:var(--radius);padding:8px 11px;font-size:12px;font-weight:600;display:none;line-height:1.6;}
 .val-banner.show{display:block;}
 .val-banner.b-err{background:#3d1a1a;color:#ff9090;border:1px solid #7a2020;}
-.val-banner.b-warn{background:#3d2e10;color:#ffd090;border:1px solid #7a5010;}
+.val-banner.b-warn{background:#3d3410;color:#ffe08a;border:1px solid #8a7410;}
 
 .scan-row{display:flex;gap:6px;align-items:stretch;}
 .scan-row input{flex:1;}
@@ -91,10 +92,16 @@ select option{background:var(--surf2);}
 .btn{border:none;border-radius:var(--radius);padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s;min-height:50px;display:flex;align-items:center;justify-content:center;gap:6px;}
 .btn:active{transform:scale(.97);}
 .btn-primary{background:var(--accent2);color:#fff;width:100%;}
-.btn-primary.r1{background:var(--r1);}
-.btn-primary.r2{background:var(--r2);}
+.btn-primary:disabled{background:var(--surf2);color:var(--text3);border:1px solid var(--border);cursor:not-allowed;}
+.btn-primary:disabled:active{transform:none;}
+.save-needs{display:none;font-size:13px;font-weight:700;line-height:1.5;padding:7px 10px;border-radius:6px;background:#3d3410;color:#ffe08a;}
+.save-needs.show{display:block;}
+.status-select{margin-top:5px;font-size:13px;min-height:36px;padding-top:4px;padding-bottom:4px;}
 .btn-secondary{background:var(--surf2);color:var(--text);border:1px solid var(--border);flex:1;}
 .btn-danger{background:#7a2020;color:#fff;flex:1;}
+.btn-export{background:var(--accent2);color:#fff;flex:1;}
+.btn-refresh{background:var(--r1-dim);color:var(--text);border:1.5px solid var(--r1);flex:1;}
+.theme-btn{background:var(--surf2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:18px;line-height:1;min-width:40px;min-height:40px;cursor:pointer;flex-shrink:0;}
 .btn-warn{background:#5a3a10;color:#ffd080;flex:1;}
 .btn-row{display:flex;gap:7px;}
 .btn-help{flex:1;display:flex;flex-direction:column;gap:3px;}
@@ -111,9 +118,9 @@ select option{background:var(--surf2);}
 .record-body{flex:1;min-width:0;}
 .record-sp{font-size:14px;font-weight:700;}
 .record-detail{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.record-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--ok);}
-.record-dot.has-error{background:var(--err);}
-.record-dot.has-warn{background:var(--warn);}
+.record-status{flex-shrink:0;font-size:17px;font-weight:800;line-height:1;min-width:24px;text-align:center;color:var(--ok);}
+.record-status.has-error{color:var(--err);}
+.record-status.has-warn{color:var(--warn);}
 
 .ind-item{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:9px 11px;}
 .ind-ring{font-size:14px;font-weight:800;color:var(--accent);}
@@ -165,7 +172,7 @@ select option{background:var(--surf2);}
 .data-defs dd{font-size:12px;color:var(--text2);margin:2px 0 0;line-height:1.5;}
 .data-status{font-size:12px;font-weight:600;padding:6px 9px;border-radius:5px;line-height:1.4;display:none;}
 .data-status.st-info{display:block;background:#1a2e3d;color:#80c8e8;}
-.data-status.st-ok{display:block;background:#1a3328;color:#80e0a8;}
+.data-status.st-ok{display:block;background:#16343a;color:#8fe3dc;}
 .data-status.st-err{display:block;background:#3d1a1a;color:#ff8888;}
 .session-id{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:8px;word-break:break-all;}
 .session-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;}
@@ -182,6 +189,25 @@ input:disabled{opacity:.55;}
 .danger-desc{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.4;}
 .danger-row .btn-danger{flex:0 0 92px;}
 .btn-danger:disabled{opacity:.4;cursor:not-allowed;}
+/* Daylight theme: dark text on light surfaces for bright outdoor conditions */
+body.light{
+  --bg:#f2f5f1;--surf:#ffffff;--surf2:#e6ece7;--surf3:#d9e2dc;
+  --border:#8d9c94;--accent:#17683f;--accent2:#17683f;
+  --r1:#0f5cab;--r1-dim:#d3e6fa;--r2:#b34708;--r2-dim:#fbe0d0;
+  --warn:#a06a00;--err:#7f0a3c;--ok:#00707a;
+  --text:#0d1210;--text2:#34423b;--text3:#5c6b63;--placeholder:#5c6b63;
+}
+body.light input.is-err,body.light select.is-err{background:#fbe4ea;}
+body.light input.is-warn,body.light select.is-warn{background:#fff3d6;}
+body.light .flag.f-err,body.light .data-status.st-err{background:#f9dbe4;color:#7f0a3c;}
+body.light .flag.f-warn,body.light .save-needs{background:#fff0c2;color:#6b4700;}
+body.light .flag.f-ok,body.light .data-status.st-ok{background:#d6f0f0;color:#00545c;}
+body.light .flag.f-info,body.light .data-status.st-info{background:#d9eaf9;color:#0b4674;}
+body.light .val-banner.b-err{background:#f9dbe4;color:#7f0a3c;border-color:#7f0a3c;}
+body.light .val-banner.b-warn{background:#fff0c2;color:#6b4700;border-color:#a06a00;}
+body.light .btn-danger{background:#8f0d44;}
+body.light .btn-warn{background:#f2b632;color:#2b1d00;}
+body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
 ::-webkit-scrollbar{width:3px;}
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
@@ -198,6 +224,7 @@ input:disabled{opacity:.55;}
     <div class="header-sub">Built by ACME Research · Davidson Lab</div>
   </div>
   <div class="session-chip" id="sessionChip">—</div>
+  <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Switch between dark and daylight themes" aria-label="Switch theme">☀</button>
 </header>
 
 <div class="tabs">
@@ -259,6 +286,7 @@ input:disabled{opacity:.55;}
       <div class="field">
         <label>Ring Type</label>
         <select id="ringType" onchange="onRingTypeChange()">
+          <option value="">—</option>
           <option value="N">N – New</option>
           <option value="R">R – Retrap</option>
           <option value="X">X – Dead</option>
@@ -283,10 +311,12 @@ input:disabled{opacity:.55;}
     <div class="flag" id="flag-pit"></div>
     <div class="field" style="margin-top:7px;">
       <label>PIT Type</label>
-      <select id="pitType">
+      <select id="pitType" onchange="onPitTypeChange()">
         <option value="">—</option>
         <option value="N">N – New</option>
         <option value="R">R – Retrap</option>
+        <option value="Missed">Missed</option>
+        <option value="Could not tag">Could not tag</option>
       </select>
     </div>
   </div>
@@ -341,19 +371,23 @@ input:disabled{opacity:.55;}
       <div class="field">
         <label>Wing (mm)</label>
         <input type="number" id="wing" placeholder="—" oninput="runAllValidation()" min="0" max="999" inputmode="decimal">
+        <select id="wingStatus" class="status-select" onchange="onBioStatusChange('wing')" aria-label="Wing status"><option value="">Measured</option><option value="Missed">Missed</option></select>
         <div class="flag" id="flag-wing"></div>
       </div>
       <div class="field">
         <label>Weight (g)</label>
         <input type="number" id="weight" placeholder="—" oninput="runAllValidation()" min="0" max="9999" step="0.1" inputmode="decimal">
+        <select id="weightStatus" class="status-select" onchange="onBioStatusChange('weight')" aria-label="Weight status"><option value="">Measured</option><option value="Missed">Missed</option></select>
         <div class="flag" id="flag-weight"></div>
       </div>
       <div class="field">
         <label>Fecal Sample</label>
         <select id="fecalSample">
           <option value="">—</option>
-          <option value="Y">Y – Yes</option>
-          <option value="N">N – No</option>
+          <option value="X">X – None</option>
+          <option value="N">N – Neat</option>
+          <option value="R">R – RNA Shield</option>
+          <option value="G">G – Glycerol</option>
         </select>
       </div>
     </div>
@@ -367,9 +401,10 @@ input:disabled{opacity:.55;}
     </div>
   </div>
 
+  <div class="save-needs" id="saveNeeds"></div>
   <div class="btn-row">
     <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
-    <button class="btn btn-primary" id="saveBtn" onclick="trySaveRecord()">Save ✓</button>
+    <button class="btn btn-primary" id="saveBtn" onclick="trySaveRecord()" disabled>Save R1</button>
   </div>
   <div style="height:10px;"></div>
 </div>
@@ -377,9 +412,9 @@ input:disabled{opacity:.55;}
 <!-- ═══ RECORDS ═══ -->
 <div class="panel" id="panel-records">
   <div class="btn-row">
-    <button class="btn btn-secondary" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn btn-export" onclick="exportCSV()">⬇ Export CSV</button>
     <div class="btn-help">
-      <button class="btn btn-secondary" onclick="renderRecords()">↻ Refresh</button>
+      <button class="btn btn-refresh" onclick="renderRecords()">↻ Refresh</button>
       <p class="btn-help-text">Tap Refresh to populate the most recent saved records.</p>
     </div>
   </div>
@@ -431,11 +466,6 @@ input:disabled{opacity:.55;}
     </div>
     <div style="margin-top:8px;"><button class="btn btn-secondary" onclick="addRinger()">Add Ringer</button></div>
     <div style="margin-top:10px;" class="ringer-list" id="ringerList"></div>
-    <div class="section-lbl" style="margin-top:12px;">Assign to toggle bar</div>
-    <div class="form-grid">
-      <div class="field"><label>Ringer 1 (blue)</label><select id="assign-r1" onchange="assignRinger(1)"><option value="">—</option></select></div>
-      <div class="field"><label>Ringer 2 (orange)</label><select id="assign-r2" onchange="assignRinger(2)"><option value="">—</option></select></div>
-    </div>
   </div>
 
   <div class="card">
@@ -450,7 +480,7 @@ input:disabled{opacity:.55;}
 
   <div class="card">
     <div class="card-title">Statistics</div>
-    <div class="stat-grid" id="stats"></div>
+    <div class="stat-grid" id="stats" style="grid-template-columns:repeat(3,1fr);"></div>
     <div style="margin-top:10px;">
       <div class="section-lbl">By Species</div>
       <div class="species-list" id="speciesSummary"></div>
@@ -495,7 +525,7 @@ input:disabled{opacity:.55;}
       <dt>Entry Records</dt>
       <dd>One per bird handled: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session.</dd>
       <dt>Session Records</dt>
-      <dd>One per session date: site name, default location, ringer assignments and ring series shortcut. A session groups its entry records.</dd>
+      <dd>One per site visit: site name, date, default location and ring series shortcut. A session groups its entry records.</dd>
       <dt>Reference Data</dt>
       <dd>Shared across all sessions: imported individuals, the species reference list and the ringer list.</dd>
     </dl>
@@ -675,7 +705,7 @@ function $v(id){const el=document.getElementById(id);return el?el.value:'';}
 function siteSlug(site){return (site||'').trim().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}_-]/gu,'')||'NoSite';}
 function makeSessionId(date,site){return 'Session_'+date+'_'+siteSlug(site);}
 function sessionIdFor(date,site){const want=makeSessionId(date,site).toLowerCase();return Object.keys(sessions).find(k=>k.toLowerCase()===want)||null;}
-function blankSession(date,site){const d=date||today(),st=(site||'').trim();return{id:makeSessionId(d,st),site:st,date:d,defaultLocation:'',ringPrefix:'',ringLastNum:'',assignedR1:'',assignedR2:''};}
+function blankSession(date,site){const d=date||today(),st=(site||'').trim();return{id:makeSessionId(d,st),site:st,date:d,defaultLocation:'',ringPrefix:'',ringLastNum:''};}
 function normaliseSession(data){const d=data||{};const b=blankSession(d.date,d.site);return{...b,...d,id:b.id,site:b.site,date:b.date};}
 function getIndividuals(){
   const map={};
@@ -687,12 +717,12 @@ function getIndividuals(){
     if(!map[key]){
       map[key]={ringNo:r.ringNo,species:r.species,sex:r.sex,firstSeen:r.date,lastSeen:r.date,noRecords:1,
         ringTypeFirst:r.ringType,ageFirst:r.age,hatchYearEst:estimateHatchYear(r.age,r.date),
-        hatchYearExact:isHatchYearExact(r.age),firstLocation:r.location,pitTag:r.pittagNo||'',fromImport:false};
+        hatchYearExact:isHatchYearExact(r.age),firstLocation:r.location,pitTag:realPit(r.pittagNo),fromImport:false};
     } else {
       if(r.date>(map[key].lastSeen||''))map[key].lastSeen=r.date;
       if(r.date<(map[key].firstSeen||'9999'))map[key].firstSeen=r.date;
       map[key].noRecords=(map[key].noRecords||0)+1;
-      if(r.pittagNo&&!map[key].pitTag)map[key].pitTag=r.pittagNo;
+      if(realPit(r.pittagNo)&&!map[key].pitTag)map[key].pitTag=realPit(r.pittagNo);
     }
   });
   return map;
@@ -765,10 +795,12 @@ function persist(){
 
 window.addEventListener('DOMContentLoaded',()=>{
   loadState();populateSessionFields();updateSessionChip();stampDateTime();
-  populateInitialsDropdown();populateRingerAssignDropdowns();renderRingerList();
+  populateInitialsDropdown();renderRingerList();
   updateRingerBar();updateStats();renderRecords();renderSpeciesRef();updateImportStatus();
   document.getElementById('location').value=session.defaultLocation;
-  document.getElementById('initials').value=session.assignedR1||'';
+  document.getElementById('initials').value='';
+  ['input','change'].forEach(ev=>document.getElementById('panel-entry').addEventListener(ev,updateSaveState));
+  updateSaveState();
 });
 
 function stampDateTime(){document.getElementById('entryDate').value=session.date||today();document.getElementById('entryTime').value=nowTime();}
@@ -819,10 +851,10 @@ function setCurrentSession(id){
   session=normaliseSession(sessions[id]);
   ringerState={1:{},2:{}};
   persist();
-  populateSessionFields();populateRingerAssignDropdowns();updateSessionChip();updateRingerBar();
+  populateSessionFields();updateSessionChip();updateRingerBar();
   clearFormFields();stampDateTime();
   document.getElementById('location').value=session.defaultLocation;
-  document.getElementById('initials').value=(activeRinger===1?session.assignedR1:session.assignedR2)||'';
+  document.getElementById('initials').value='';
   updateRingerPreview(activeRinger,getFormData());runAllValidation();
   updateStats();renderRecords();renderSessionList();
 }
@@ -855,10 +887,10 @@ function saveSession(){
   session=normaliseSession({...session,site,date,defaultLocation:$v('defaultLocation'),
     ringPrefix:$v('ringPrefix').toUpperCase(),ringLastNum:$v('ringLastNum')});
   const ok=persist();
-  populateSessionFields();updateSessionChip();populateRingerAssignDropdowns();updateRingerBar();renderSessionList();
+  populateSessionFields();updateSessionChip();updateRingerBar();renderSessionList();
   stampDateTime();
   document.getElementById('location').value=session.defaultLocation;
-  document.getElementById('initials').value=session.assignedR1||'';
+  document.getElementById('initials').value='';
   showNotice(ok?'Session saved':'Could not save',ok?'Saved '+session.id:'The session could not be saved to browser storage.');
 }
 function updateSessionChip(){document.getElementById('sessionChip').innerHTML=(session.site||'No site')+'<br>'+(session.date||today());}
@@ -880,16 +912,15 @@ function setActiveRinger(n){
   document.getElementById('toggleR1').className='ringer-btn'+(n===1?' active-r1':'');
   document.getElementById('toggleR2').className='ringer-btn'+(n===2?' active-r2':'');
   document.getElementById('entryCard').className='card '+(n===1?'r1-card':'r2-card');
-  document.getElementById('entryCardTitle').textContent='Bird Entry — '+(n===1?'Ringer 1':'Ringer 2');
-  document.getElementById('saveBtn').className='btn btn-primary '+(n===1?'r1':'r2');
+  document.getElementById('entryCardTitle').textContent='Bird Entry — R'+n;
   runAllValidation();
 }
 function getFormData(){
   return{initials:$v('initials'),entryDate:$v('entryDate'),entryTime:$v('entryTime'),
     species:$v('species'),ringType:$v('ringType'),ringNo:$v('ringNo'),
-    pittagNo:$v('pittagNo'),pitType:$v('pitType'),
+    pittagNo:pitTagValue(),pitType:$v('pitType'),
     age:$v('age'),sex:$v('sex'),sexingMethod:$v('sexingMethod'),
-    wing:$v('wing'),weight:$v('weight'),fecalSample:$v('fecalSample'),
+    wing:bioValue('wing'),weight:bioValue('weight'),fecalSample:$v('fecalSample'),
     location:$v('location'),comment:$v('comment')};
 }
 function setFormData(d){
@@ -898,19 +929,63 @@ function setFormData(d){
   const legacyDateTime=d.entryDateTime||'';
   s('initials',d.initials);s('entryDate',d.entryDate||legacyDateTime.slice(0,10));
   s('entryTime',d.entryTime||legacyDateTime.slice(10).trim());
-  s('species',d.species);s('ringType',d.ringType||'N');s('ringNo',d.ringNo);
-  s('pittagNo',d.pittagNo);s('pitType',d.pitType);
+  s('species',d.species);s('ringType',d.ringType);s('ringNo',d.ringNo);
+  s('pitType',d.pitType);s('pittagNo',d.pittagNo);syncPitLock();
   s('age',d.age);s('sex',d.sex);s('sexingMethod',d.sexingMethod);
-  s('wing',d.wing);s('weight',d.weight);s('fecalSample',d.fecalSample);
+  setBio('wing',d.wing);setBio('weight',d.weight);s('fecalSample',d.fecalSample);
   s('location',d.location||session.defaultLocation);s('comment',d.comment);
+}
+// "Missed" and "Could not tag" are stored as these exact words in the record and the CSV.
+const MISSED='Missed',PIT_SPECIAL=['Missed','Could not tag'],PIT_REQUIRED_SPECIES=['GRETI','BLUTI'];
+function isPitSpecial(v){return PIT_SPECIAL.indexOf(v)>=0;}
+function realPit(v){return v&&!isPitSpecial(v)?String(v).toUpperCase():'';}
+function pitTagValue(){const t=$v('pitType');return isPitSpecial(t)?t:$v('pittagNo').toUpperCase();}
+function syncPitLock(){
+  const t=$v('pitType'),inp=document.getElementById('pittagNo'),special=isPitSpecial(t);
+  if(special)inp.value=t;else if(isPitSpecial(inp.value))inp.value='';
+  inp.disabled=special;
+}
+function onPitTypeChange(){syncPitLock();runAllValidation();}
+function bioValue(id){return $v(id+'Status')===MISSED?MISSED:$v(id);}
+function setBio(id,v){
+  const missed=v===MISSED,inp=document.getElementById(id);
+  document.getElementById(id+'Status').value=missed?MISSED:'';
+  inp.value=missed?'':(v||'');inp.disabled=missed;inp.placeholder=missed?MISSED:'—';
+}
+function onBioStatusChange(id){setBio(id,$v(id+'Status')===MISSED?MISSED:'');runAllValidation();}
+function fmtBio(v,unit){return !v?'':v===MISSED?MISSED:v+unit;}
+function missingFields(){
+  const need=[],sp=$v('species').toUpperCase(),sex=$v('sex'),pt=$v('pitType');
+  if(!$v('initials'))need.push('initials');
+  if(!sp)need.push('species');
+  if(!$v('ringType'))need.push('ring type');
+  if(!$v('ringNo').trim())need.push('ring number');
+  if(PIT_REQUIRED_SPECIES.indexOf(sp)>=0){
+    if(!pt)need.push('PIT type');
+    if(!isPitSpecial(pt)&&!$v('pittagNo').trim())need.push('PIT tag');
+  }
+  if(!$v('age'))need.push('age');
+  if(!sex)need.push('sex');
+  if((sex==='M'||sex==='F')&&!$v('sexingMethod'))need.push('sexing method');
+  if(!bioValue('wing'))need.push('wing');
+  if(!bioValue('weight'))need.push('weight');
+  if(!$v('fecalSample'))need.push('fecal sample');
+  return need;
+}
+let saveFlashUntil=0;
+function updateSaveState(){
+  const btn=document.getElementById('saveBtn'),need=missingFields();
+  btn.disabled=need.length>0;
+  if(Date.now()>=saveFlashUntil)btn.textContent='Save R'+activeRinger;
+  const sn=document.getElementById('saveNeeds');sn.textContent=need.length?'⚠ Needs: '+need.join(', '):'';sn.className='save-needs'+(need.length?' show':'');
 }
 function parkForm(n){ringerState[n]=getFormData();updateRingerPreview(n,ringerState[n]);}
 function restoreForm(n){setFormData(ringerState[n]);updateRingerPreview(n,ringerState[n]);}
 function updateRingerPreview(n,d){
   document.getElementById('r'+n+'-preview').textContent=(d.species||'—')+' · '+(d.ringNo||'—');
-  document.getElementById('r'+n+'-initials').textContent=d.initials||(n===1?session.assignedR1:session.assignedR2)||'R'+n;
+  document.getElementById('r'+n+'-initials').textContent=d.initials||'R'+n;
 }
-function onInitialsChange(){updateRingerPreview(activeRinger,getFormData());}
+function onInitialsChange(){updateRingerPreview(activeRinger,getFormData());updateSaveState();}
 
 function addRinger(){
   const ini=document.getElementById('new-initials').value.trim().toUpperCase();
@@ -919,9 +994,9 @@ function addRinger(){
   if(ringers.find(r=>r.initials===ini))return alert('Already added');
   ringers.push({initials:ini,name});persist();
   document.getElementById('new-initials').value='';document.getElementById('new-name').value='';
-  renderRingerList();populateInitialsDropdown();populateRingerAssignDropdowns();
+  renderRingerList();populateInitialsDropdown();
 }
-function removeRinger(ini){ringers=ringers.filter(r=>r.initials!==ini);persist();renderRingerList();populateInitialsDropdown();populateRingerAssignDropdowns();}
+function removeRinger(ini){ringers=ringers.filter(r=>r.initials!==ini);persist();renderRingerList();populateInitialsDropdown();}
 function renderRingerList(){
   const el=document.getElementById('ringerList');
   if(!ringers.length){el.innerHTML='<div style="color:var(--text3);font-size:13px">No ringers added</div>';return;}
@@ -932,33 +1007,18 @@ function populateInitialsDropdown(){
   sel.innerHTML='<option value="">—</option>'+ringers.map(r=>'<option value="'+r.initials+'">'+r.initials+' – '+(r.name||'')+'</option>').join('');
   if(cur)sel.value=cur;
 }
-function populateRingerAssignDropdowns(){
-  ['r1','r2'].forEach((id,i)=>{
-    const sel=document.getElementById('assign-'+id);if(!sel)return;
-    sel.innerHTML='<option value="">—</option>'+ringers.map(r=>'<option value="'+r.initials+'">'+r.initials+' – '+(r.name||'')+'</option>').join('');
-    sel.value=i===0?session.assignedR1:session.assignedR2;
-  });
-}
-function assignRinger(n){
-  const val=document.getElementById('assign-r'+n).value;
-  if(n===1)session.assignedR1=val;else session.assignedR2=val;
-  persist();updateRingerBar();ringerState[n].initials=val;
-  if(activeRinger===n)document.getElementById('initials').value=val;
-  updateRingerPreview(n,ringerState[n]);
-}
-function updateRingerBar(){
-  document.getElementById('r1-initials').textContent=session.assignedR1||'R1';
-  document.getElementById('r2-initials').textContent=session.assignedR2||'R2';
-}
+function updateRingerBar(){[1,2].forEach(n=>updateRingerPreview(n,n===activeRinger?getFormData():(ringerState[n]||{})));}
 
 const AGE_UNUSUAL=new Set(['7','8','9']);
-function setFlag(id,msg,type){const el=document.getElementById('flag-'+id);if(!el)return;if(!msg){el.textContent='';el.className='flag';return;}el.textContent=msg;el.className='flag show f-'+type;}
+const STATUS_SYM={ok:'✓',warn:'⚠',err:'⛔'};
+function withSym(msg,type){const sym=STATUS_SYM[type];return sym&&!/^[✓⚠⛔]/.test(msg)?sym+' '+msg:msg;}
+function setFlag(id,msg,type){const el=document.getElementById('flag-'+id);if(!el)return;if(!msg){el.textContent='';el.className='flag';return;}el.textContent=withSym(msg,type);el.className='flag show f-'+type;}
 function setIS(id,state){const el=document.getElementById(id);if(!el)return;el.classList.remove('is-err','is-warn','is-ok');if(state)el.classList.add('is-'+state);}
 
 function collectValidationIssues(){
   const issues=[];
   const ring=$v('ringNo').toUpperCase(),species=$v('species').toUpperCase(),sex=$v('sex');
-  const age=$v('age'),ringType=$v('ringType'),pitTag=$v('pittagNo').toUpperCase();
+  const age=$v('age'),ringType=$v('ringType'),pitTag=realPit(pitTagValue());
   const wing=parseFloat($v('wing')),weight=parseFloat($v('weight'));
   const entryDate=$v('entryDate').trim();
   const ind=ring?getIndividual(ring):null,sp=speciesDB[species];
@@ -1015,6 +1075,7 @@ function runAllValidation(){
   else if(warns.length){banner.textContent='⚠ '+warns.map(i=>i.msg).join('  ·  ');banner.className='val-banner show b-warn';}
   else{banner.textContent='';banner.className='val-banner';}
   updateRingerPreview(activeRinger,getFormData());
+  updateSaveState();
 }
 
 function onSpeciesInput(){document.getElementById('species').value=$v('species').toUpperCase();runAllValidation();}
@@ -1022,9 +1083,10 @@ function onRingTypeChange(){runAllValidation();}
 function onRingInput(){document.getElementById('ringNo').value=$v('ringNo').toUpperCase();runAllValidation();}
 function onSexChange(){runAllValidation();}
 function onAgeChange(){runAllValidation();}
-function onPitInput(){document.getElementById('pittagNo').value=$v('pittagNo').toUpperCase();runAllValidation();}
+function onPitInput(){if(!isPitSpecial($v('pitType')))document.getElementById('pittagNo').value=$v('pittagNo').toUpperCase();runAllValidation();}
 
 function trySaveRecord(){
+  if(missingFields().length){updateSaveState();return;}
   const issues=collectValidationIssues();
   const pitConflict=issues.find(i=>i.pitConflict);
   if(pitConflict){
@@ -1048,30 +1110,31 @@ function doSaveRecord(issues){
     site:session.site,location:$v('location'),
     species:$v('species').toUpperCase(),ringNo:$v('ringNo').toUpperCase(),
     ringType:$v('ringType'),age:$v('age'),sex:$v('sex'),sexingMethod:$v('sexingMethod'),
-    wing:$v('wing'),weight:$v('weight'),fecalSample:$v('fecalSample'),
-    initials:$v('initials'),pittagNo:$v('pittagNo').toUpperCase(),pitType:$v('pitType'),
+    wing:bioValue('wing'),weight:bioValue('weight'),fecalSample:$v('fecalSample'),
+    initials:$v('initials'),pittagNo:pitTagValue(),pitType:$v('pitType'),
     comment:$v('comment'),ringer:activeRinger,hasErrors,hasWarns};
   records.push(record);persist();updateStats();advanceRingSeries();
   downloadCSV([record],'entry_save_'+fileTimestamp()+'.csv');
-  const btn=document.getElementById('saveBtn');const orig=btn.textContent;
-  btn.textContent='✓ Saved!';setTimeout(()=>{btn.textContent=orig;},900);
+  const btn=document.getElementById('saveBtn');
+  btn.textContent='✓ Saved R'+activeRinger;saveFlashUntil=Date.now()+900;setTimeout(updateSaveState,950);
   ringerState[activeRinger]={};clearFormFields();stampDateTime();
   document.getElementById('location').value=session.defaultLocation;
-  document.getElementById('initials').value=(activeRinger===1?session.assignedR1:session.assignedR2)||'';
+  document.getElementById('initials').value='';
   updateRingerPreview(activeRinger,getFormData());
   document.getElementById('valBanner').className='val-banner';
+  updateSaveState();
 }
 
 function clearFormFields(){
   ['pittagNo','ringNo','species','wing','weight','comment'].forEach(id=>document.getElementById(id).value='');
   ['pitType','ringType','age','sex','sexingMethod','fecalSample'].forEach(id=>{const el=document.getElementById(id);if(el.tagName==='SELECT')el.selectedIndex=0;});
-  document.getElementById('ringType').value='N';
+  setBio('wing','');setBio('weight','');syncPitLock();
   document.querySelectorAll('.flag').forEach(f=>{f.textContent='';f.className='flag';});
   document.querySelectorAll('#panel-entry input, #panel-entry select').forEach(e=>e.classList.remove('is-err','is-warn','is-ok'));
   document.getElementById('location').value=session.defaultLocation;
   document.getElementById('valBanner').className='val-banner';
 }
-function clearForm(){clearFormFields();stampDateTime();document.getElementById('initials').value=(activeRinger===1?session.assignedR1:session.assignedR2)||'';}
+function clearForm(){clearFormFields();stampDateTime();document.getElementById('initials').value='';updateRingerPreview(activeRinger,getFormData());updateSaveState();}
 
 function showConfirm(title,msg,yesCb){
   document.getElementById('confirmTitle').textContent=title;
@@ -1111,10 +1174,11 @@ function renderRecords(){
   document.getElementById('clearSessionEntriesRow').style.display=currentRecords.length?'':'none';
   if(!currentRecords.length){el.innerHTML='<div class="empty-state"><div class="em">📋</div><p>No entry records yet for this session</p></div>';return;}
   el.innerHTML=[...currentRecords].reverse().map(r=>{
-    const detail=[r.ringNo||'—',r.age||'',r.sex||'',r.wing?r.wing+'mm':'',r.weight?r.weight+'g':'',r.pittagNo||''].filter(Boolean).join(' · ');
+    const detail=[r.ringNo||'—',r.age||'',r.sex||'',fmtBio(r.wing,'mm'),fmtBio(r.weight,'g'),r.pittagNo||''].filter(Boolean).join(' · ');
     const rCol=r.ringer===1?'var(--r1)':r.ringer===2?'var(--r2)':'var(--text3)';
     const dotCls=r.hasErrors?'has-error':r.hasWarns?'has-warn':'';
-    return '<div class="record-item" onclick="openRec('+r.id+')"><div class="record-badge">'+(r.ringType||'?')+'</div><div class="record-body"><div class="record-sp">'+(r.species||'—')+' <span style="color:'+rCol+';font-size:12px;font-weight:700">'+(r.initials||'')+'</span> <span style="color:var(--text3);font-size:12px">'+(r.time||'')+'</span></div><div class="record-detail">'+detail+'</div></div><div class="record-dot '+dotCls+'"></div></div>';
+    const statusSym=r.hasErrors?'⛔':r.hasWarns?'⚠':'✓',statusLbl=r.hasErrors?'Saved with errors':r.hasWarns?'Saved with warnings':'Clean';
+    return '<div class="record-item" onclick="openRec('+r.id+')"><div class="record-badge">'+(r.ringType||'?')+'</div><div class="record-body"><div class="record-sp">'+(r.species||'—')+' <span style="color:'+rCol+';font-size:12px;font-weight:700">'+(r.initials||'')+'</span> <span style="color:var(--text3);font-size:12px">'+(r.time||'')+'</span></div><div class="record-detail">'+detail+'</div></div><div class="record-status '+dotCls+'" title="'+statusLbl+'" aria-label="'+statusLbl+'">'+statusSym+'</div></div>';
   }).join('');
 }
 
@@ -1124,7 +1188,7 @@ function openRec(id){
   const fields=[['Date',r.date],['Time',r.time],['Initials',r.initials],['Site',r.site],
     ['Location',r.location],['Ring No',r.ringNo],['Ring Type',r.ringType],
     ['Species',r.species],['Age',r.age||'—'],['Sex',r.sex||'—'],['Sex Method',r.sexingMethod||'—'],
-    ['Wing',r.wing?r.wing+'mm':'—'],['Weight',r.weight?r.weight+'g':'—'],
+    ['Wing',fmtBio(r.wing,'mm')||'—'],['Weight',fmtBio(r.weight,'g')||'—'],
     ['Fecal',r.fecalSample||'—'],['PIT Tag',r.pittagNo||'—'],['PIT Type',r.pitType||'—'],
     ['Comment',r.comment||'—'],['Status',r.hasErrors?'⛔ Errors':r.hasWarns?'⚠ Warnings':'✓ Clean']];
   document.getElementById('recModalBody').innerHTML=fields.map(([k,v])=>'<div class="rec-field"><div class="rec-field-lbl">'+k+'</div><div class="rec-field-val">'+v+'</div></div>').join('');
@@ -1142,7 +1206,7 @@ function deleteRec(id){
     setRecordsStatus(ok?'Deleted 1 entry record ('+what+').':'Could not save the change to browser storage.',ok);
   });
 }
-function setRecordsStatus(msg,ok){const el=document.getElementById('recordsStatus');el.textContent=msg;el.className='data-status '+(ok?'st-ok':'st-err');}
+function setRecordsStatus(msg,ok){const el=document.getElementById('recordsStatus');el.textContent=withSym(msg,ok?'ok':'err');el.className='data-status '+(ok?'st-ok':'st-err');}
 function askClearSessionEntries(){
   const n=recordsForSession().length,id=session.id;if(!n)return;
   twoStepDanger('Clear this session\'s entries','Delete all '+plural(n,'entry record')+' in '+id+'?\n\nOther sessions are not affected.','This will permanently delete '+plural(n,'entry record')+' from '+id+'. The session record itself is kept.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete entries',()=>{
@@ -1209,7 +1273,7 @@ function parseCSVRow(row){
 function updateImportStatus(){
   const el=document.getElementById('importStatus');
   if(!importedIndividuals.length){el.textContent='No historical data imported yet';el.className='data-status st-info';return;}
-  el.textContent=importedIndividuals.length+' individual(s) imported';el.className='data-status st-ok';
+  el.textContent='✓ '+importedIndividuals.length+' individual(s) imported';el.className='data-status st-ok';
 }
 
 function loadDefaultSpecies(silent){DEFAULT_SPECIES.forEach(sp=>{speciesDB[sp.code]=sp;});persist();if(!silent){renderSpeciesRef();alert('Loaded '+Object.keys(speciesDB).length+' species');}}
@@ -1229,8 +1293,10 @@ function renderSpeciesRef(){
 function updateStats(){
   const currentRecords=recordsForSession();
   const newR=currentRecords.filter(r=>r.ringType==='N').length,ret=currentRecords.filter(r=>r.ringType==='R').length;
-  const err=currentRecords.filter(r=>r.hasErrors).length,pit=currentRecords.filter(r=>r.pittagNo).length;
-  document.getElementById('stats').innerHTML='<div class="stat-box"><div class="stat-num">'+currentRecords.length+'</div><div class="stat-lbl">Total</div></div><div class="stat-box"><div class="stat-num">'+newR+'</div><div class="stat-lbl">New</div></div><div class="stat-box"><div class="stat-num">'+ret+'</div><div class="stat-lbl">Retraps</div></div><div class="stat-box"><div class="stat-num">'+pit+'</div><div class="stat-lbl">PIT Tagged</div></div><div class="stat-box" style="'+(err?'border-color:var(--err)':'')+'"><div class="stat-num" style="'+(err?'color:var(--err)':'')+'">'+err+'</div><div class="stat-lbl">Flagged</div></div>';
+  const err=currentRecords.filter(r=>r.hasErrors).length,pit=currentRecords.filter(r=>realPit(r.pittagNo)).length;
+  const ringCounts={};currentRecords.forEach(r=>{if(r.ringNo){const k=r.ringNo.toUpperCase();ringCounts[k]=(ringCounts[k]||0)+1;}});
+  const sdr=Object.values(ringCounts).reduce((a,n)=>a+(n-1),0);
+  document.getElementById('stats').innerHTML='<div class="stat-box"><div class="stat-num">'+currentRecords.length+'</div><div class="stat-lbl">Total</div></div><div class="stat-box"><div class="stat-num">'+newR+'</div><div class="stat-lbl">New</div></div><div class="stat-box"><div class="stat-num">'+ret+'</div><div class="stat-lbl">Retraps</div></div><div class="stat-box"><div class="stat-num">'+pit+'</div><div class="stat-lbl">PIT Tagged</div></div><div class="stat-box"><div class="stat-num">'+sdr+'</div><div class="stat-lbl">Same Day Retraps</div></div><div class="stat-box" style="'+(err?'border-color:var(--err)':'')+'"><div class="stat-num" style="'+(err?'color:var(--err)':'')+'">'+err+'</div><div class="stat-lbl">Flagged</div></div>';
   const counts={};currentRecords.forEach(r=>{if(r.species)counts[r.species]=(counts[r.species]||0)+1;});
   const ss=document.getElementById('speciesSummary');
   const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
@@ -1283,7 +1349,7 @@ function closeNotice(){document.getElementById('noticeModal').classList.remove('
 // ═══ DATA TAB ═══
 let individualsShown=false,dangerYesCb=null,dangerNeedsType=false,dangerTimer=null;
 const IMPORT_WARNING='Do not delete entries or sessions until an updated individuals table has been imported. Deleted entries are no longer used for retrap checks.';
-function sessionHasDetails(x){return !!(x&&(x.site||x.defaultLocation||x.ringPrefix||x.ringLastNum||x.assignedR1||x.assignedR2));}
+function sessionHasDetails(x){return !!(x&&(x.site||x.defaultLocation||x.ringPrefix||x.ringLastNum));}
 function storedSessionIds(){
   const ids=new Set();
   Object.values(sessions).forEach(x=>{if(sessionHasDetails(x))ids.add(x.id);});
@@ -1314,7 +1380,7 @@ function renderDataTab(){
   renderIndividuals();
 }
 function toggleIndividuals(){individualsShown=!individualsShown;renderDataTab();}
-function setDangerStatus(msg,ok){const el=document.getElementById('dangerStatus');el.textContent=msg;el.className='data-status '+(ok?'st-ok':'st-err');}
+function setDangerStatus(msg,ok){const el=document.getElementById('dangerStatus');el.textContent=withSym(msg,ok?'ok':'err');el.className='data-status '+(ok?'st-ok':'st-err');}
 function showDanger(title,msg,yesLabel,needsType,yesCb,delayMs){
   document.getElementById('dangerTitle').textContent=title;
   document.getElementById('dangerMsg').textContent=msg;
@@ -1339,7 +1405,7 @@ function dangerYes(){
   const cb=dangerYesCb;dangerYesCb=null;if(cb)cb();
 }
 function refreshAfterDataChange(){
-  populateSessionFields();updateSessionChip();populateInitialsDropdown();populateRingerAssignDropdowns();
+  populateSessionFields();updateSessionChip();populateInitialsDropdown();
   renderRingerList();updateRingerBar();updateStats();renderRecords();renderSpeciesRef();renderSessionList();renderDataTab();runAllValidation();
 }
 function finishDanger(okMsg){
@@ -1361,7 +1427,7 @@ function askClearSessions(){
   if(records.length){setDangerStatus('Clear Session Records is blocked: '+plural(records.length,'entry record')+' still belong to stored sessions. Clear Entry Records first.',false);return;}
   const n=storedSessionIds().length;
   if(!n){setDangerStatus('There are no session records to clear.',true);return;}
-  showDanger('Clear Session Records','This will permanently delete '+plural(n,'session record')+' (site, default location, ringer assignments and ring series shortcut).\n\nReference data will be kept. A blank session for today will be started.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete sessions',false,()=>{wipeSessions();finishDanger('Cleared '+plural(n,'session record')+'.');});
+  showDanger('Clear Session Records','This will permanently delete '+plural(n,'session record')+' (site, date, default location and ring series shortcut).\n\nReference data will be kept. A blank session for today will be started.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete sessions',false,()=>{wipeSessions();finishDanger('Cleared '+plural(n,'session record')+'.');});
 }
 function askClearReference(){
   const ni=importedIndividuals.length,nr=ringers.length;
@@ -1371,6 +1437,18 @@ function askResetAll(){
   const n=records.length,ns=storedSessionIds().length;
   showDanger('Reset All','This will permanently delete EVERYTHING stored on this device:\n\n• '+plural(n,'entry record')+'\n• '+plural(ns,'session record')+'\n• all reference data ('+plural(importedIndividuals.length,'imported individual')+', '+plural(ringers.length,'ringer')+', species edits)\n\n'+IMPORT_WARNING+'\n\nThis is irreversible.','Reset everything',true,()=>{wipeEntries();wipeSessions();wipeReference();finishDanger('Reset complete. All entry records, session records and reference data were deleted.');});
 }
+
+// ═══ THEME ═══
+function applyTheme(t){
+  document.body.classList.toggle('light',t==='light');
+  const b=document.getElementById('themeBtn');if(b)b.textContent=t==='light'?'☾':'☀';
+}
+function toggleTheme(){
+  const t=document.body.classList.contains('light')?'dark':'light';
+  try{localStorage.setItem('qs_theme',t);}catch(e){}
+  applyTheme(t);
+}
+(function(){let t='dark';try{t=localStorage.getItem('qs_theme')||'dark';}catch(e){}applyTheme(t);})();
 </script>
 </body>
 </html>

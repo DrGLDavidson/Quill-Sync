@@ -18,6 +18,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 - [Validation Rules](#validation-rules)
 - [Data Fields](#data-fields)
 - [Tabs and Data Types](#tabs-and-data-types)
+- [Session Statistics](#session-statistics)
 - [Individuals Database](#individuals-database)
 - [Data Tab and Danger Zone](#data-tab-and-danger-zone)
 - [Species Reference](#species-reference)
@@ -39,11 +40,12 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 - **BTO EURING age code validation** — biologically impossible age codes flagged on retraps based on estimated hatch year and calendar year elapsed
 - **Individuals database** — import your existing individuals table from a CSV, or build it live from session records; retrap birds cross-checked automatically against history
 - **PIT tag barcode scanning** — rear camera scanner reads Code 128 barcodes directly into the PIT tag field; manual entry always available
-- **Dual ringer mode** — two simultaneous in-progress entries, toggled from a bar below the tabs on the Entry tab; each ringer's data is held while the scribe switches between them
+- **Dual entry mode (R1 / R2)** — two simultaneous in-progress entries, toggled from a bar below the tabs on the Entry tab; each bird's data is held while the scribe switches between them
+- **Required fields** — Save stays greyed out until the required fields are complete, and lists what is still needed
 - **Ring series shortcut** — set a prefix and last number used; the app auto-increments on each save
 - **Offline-first** — no internet connection required after first load; all data stored in browser localStorage
 - **CSV export** — one tap exports all session records to a UTF-8 CSV with BOM, compatible with Excel, R, and Python
-- **Responsive dark theme** — designed for outdoor tablet use, high contrast, large tap targets, glove-mode friendly
+- **Dark and daylight themes** — the default dark theme, plus a high-contrast daylight theme (dark text on light surfaces) for bright conditions. Tap the ☀ / ☾ button in the header to switch; the choice is remembered on the device. Large tap targets, glove-mode friendly
 - **No installation** — single self-contained HTML file; open in any modern browser
 
 ---
@@ -54,7 +56,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 2. **Copy it to your tablet** (via USB, email, cloud sync, or any file transfer method)
 3. **Open it in Chrome or Safari** — tap the file in your file manager, or open your browser and navigate to the file
 4. **Optional: add to home screen** — in Chrome tap ⋮ → *Add to Home screen*; in Safari tap Share → *Add to Home Screen*. This gives a full-screen, app-like experience
-5. **Set up your session** — tap the Session tab, tap **＋ New Session** and enter your site name, date, and default location; add your ringers and assign them to the toggle bar; set your ring series prefix and last number; tap **Save Session**
+5. **Set up your session** — tap the Session tab, tap **＋ New Session** and enter your site name, date, and default location; add your ringers; set your ring series prefix and last number; tap **Save Session**
 6. **Import your individuals database** (if you have one) — see [Individuals Database](#individuals-database)
 7. **Start entering birds** on the Entry tab
 
@@ -74,13 +76,12 @@ On the **Session tab**:
 | Session Date | Pre-populated with today; change if needed. With Site Name, forms the session ID |
 | Default Location | e.g. "Mist nets, south ride" — pre-fills each entry's Location field |
 | Ringers Today | Add each ringer's initials and name |
-| Ringer 1 / Ringer 2 | Assign ringers to the toggle bar slots |
 | Ring Prefix | The letter prefix of your current ring series, e.g. `A` |
 | Last Number Used | The last ring number from your previous session |
 
 A session is **one visit to one site on one date**. Its ID combines the date and the site, for example `Session_2026-12-01_Wicken-Fen` (spaces in the site name become hyphens). If you move to a different site on the same day, start a new session for it.
 
-- **Start a session:** under **Stored Sessions**, tap **＋ New Session**, enter the site name, date and default location, and tap **Create session**. A new session starts blank: assign ringers and set the ring series for it. If a session with that date and site already exists, it is made the current session instead.
+- **Start a session:** under **Stored Sessions**, tap **＋ New Session**, enter the site name, date and default location, and tap **Create session**. A new session starts blank: set the ring series for it. If a session with that date and site already exists, it is made the current session instead.
 - **Switch session:** tap any session in the **Stored Sessions** list to make it the current session. The Entry, Records and Statistics views all follow the current session. If an entry is in progress, you are warned that switching will discard it.
 - **Editing site or date:** both can be edited until the first entry is saved in that session. After that they are locked, so that typing a new site cannot relabel birds already entered. Default location, ringers and ring series can be changed at any time; tap **Save Session** to keep changes.
 
@@ -90,33 +91,51 @@ The Entry tab uses separate Date and Time fields. The date is the active session
 
 Fields appear in the order a ringer typically works through a bird in the hand:
 
-1. **Initials** — select from the dropdown (pre-assigned from the toggle bar)
+1. **Initials** — select the ringer from the dropdown for every bird; it returns to blank after each save
 2. **Date / Time** — auto-stamped when the form opens; read-only
 3. **Species code** — e.g. `ROBIN`, `BLUE`, `GRETI` — validated live against the species reference list
-4. **Ring Type** — N (new), R (retrap), X (dead), C (change), T (colour ring)
+4. **Ring Type** — N (new), R (retrap), X (dead), C (change), T (colour ring); starts blank and must be chosen
 5. **Ring Number** — auto-capitalised; validated against individuals database
 6. **PIT Tag** — scan with the camera 📷 button or type manually; auto-capitalised
-7. **PIT Type** — N (new tag) or R (retrap with existing tag)
+7. **PIT Type** — N (new tag), R (retrap with existing tag), **Missed** (bird escaped or was released before the tag was read or fitted) or **Could not tag** (tagging was not possible). Choosing Missed or Could not tag fills the PIT Tag field with the same words
 8. **Age** — BTO EURING codes 1–9 and U; see [Age Code Logic](#age-code-logic)
 9. **Sex** — M, F, U, or blank if not scored
 10. **Sexing Method** — P (plumage), B (brood patch), C (cloacal), G (guess)
 11. **Wing** — length in mm; validated against species range
 12. **Weight** — in grams; validated against species range
-13. **Fecal Sample** — Y or N
+13. **Fecal Sample** — X (none), N (neat), R (RNA Shield) or G (glycerol)
 14. **Location** — pre-filled from session default; edit for individual net/trap
 15. **Comment** — free text
 
-Tap **Save ✓** when complete. If there are validation flags, you'll be asked to confirm before saving — you can always save anyway. The form clears and timestamps itself ready for the next bird.
+Wing and Weight each have a small dropdown beneath them: leave it on **Measured** and type the value, or choose **Missed** if the bird escaped or was released before the measurement was taken.
+
+### Saving
+
+The Save button reads **Save R1** or **Save R2**, matching the selected slot, and is the same colour for both. It stays greyed out until all required fields are complete, and a yellow warning line above it lists what is still needed, for example "⚠ Needs: age, wing".
+
+| Required field | Notes |
+|---|---|
+| Initials, Species, Ring Type, Ring Number | Always |
+| PIT Tag and PIT Type | Only for Great Tit (`GRETI`) and Blue Tit (`BLUTI`). Missed or Could not tag counts as complete |
+| Age, Sex | Always. Sex U (unknown) counts as complete |
+| Sexing Method | Only when Sex is M or F |
+| Wing, Weight | A value, or Missed |
+| Fecal Sample | X, N, R or G |
+
+Location and Comment are optional. Once Save is enabled, any validation flags still ask you to confirm before saving — you can save a flagged record anyway. The form then clears and timestamps itself ready for the next bird.
 
 ### Validation Banner
 
 A coloured banner at the top of the Entry tab shows all current flags:
 
-- 🔴 **Red / error** — something is likely wrong (ring conflict, biometric out of range, biological impossibility, species or sex mismatch)
-- 🟡 **Amber / warning** — something is unusual but may be correct (species not in reference list, age code 7/8/9, retrap ring not found in individuals)
+- ⛔ **Error (red)** — something is likely wrong (ring conflict, biometric out of range, biological impossibility, species or sex mismatch)
+- ⚠ **Warning (yellow / amber)** — something is unusual but may be correct (species not in reference list, age code 7/8/9, retrap ring not found in individuals)
+- ✓ **OK (teal)** — shown under a field when a value checks out
 - No banner — entry looks clean
 
-Flags are **advisory only** — they never block entry. You can always save a flagged record.
+Status is never shown by colour alone: every flag carries a ✓, ⚠ or ⛔ symbol, and each record on the Records tab shows the same symbol for how it was saved. The colours were chosen to stay distinguishable with red-green colour blindness, in both the dark and daylight themes.
+
+Flags are **advisory only** — they never block entry. You can always save a flagged record once the required fields are complete.
 
 ### Switching Between Ringers
 
@@ -158,13 +177,13 @@ The following fields are recorded per bird, and exported in this column order:
 | `age` | EURING age code |
 | `sex` | M / F / U / blank |
 | `sexingMethod` | P / B / C / G |
-| `wing` | Maximum flattened wing length (mm) |
-| `weight` | Body mass (g) |
-| `fecalSample` | Y / N |
+| `wing` | Maximum flattened wing length (mm), or `Missed` |
+| `weight` | Body mass (g), or `Missed` |
+| `fecalSample` | X (none) / N (neat) / R (RNA Shield) / G (glycerol). Entries saved by earlier versions may hold Y or N meaning yes or no |
 | `time` | Time of capture (HH:MM) |
 | `initials` | Ringer's initials |
-| `pittagNo` | PIT tag identifier (hex, capitalised) |
-| `pitType` | N / R |
+| `pittagNo` | PIT tag identifier (hex, capitalised), or `Missed` / `Could not tag` |
+| `pitType` | N / R / `Missed` / `Could not tag` |
 | `comment` | Free text |
 | `site` | Site name from session settings |
 | `savedAt` | Full ISO 8601 timestamp of when record was saved |
@@ -178,9 +197,9 @@ The app has four tabs, in this order:
 
 | Tab | What it is for |
 |---|---|
-| Entry | Entering birds. The Ringer 1 / Ringer 2 toggle bar appears here only |
+| Entry | Entering birds. The R1 / R2 toggle bar appears here only |
 | Records | The entry records for the **selected session only**. A heading shows the session ID and record count |
-| Session | The current session, the list of stored sessions, ringers, ring series shortcut, statistics and species reference |
+| Session | The current session, the list of stored sessions, ringers, ring series shortcut, statistics (including Same Day Retraps) and species reference |
 | Data | Everything stored on the device across **all sessions**: data summary, individuals import, and the Danger Zone |
 
 Quill Sync stores three types of data, and uses these names throughout the app:
@@ -188,8 +207,14 @@ Quill Sync stores three types of data, and uses these names throughout the app:
 | Type | Definition |
 |---|---|
 | **Entry Records** | One per bird handled: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session |
-| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date, default location, ringer assignments and ring series shortcut. A session groups its entry records |
+| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date, default location and ring series shortcut. A session groups its entry records |
 | **Reference Data** | Shared across all sessions: imported individuals, the species reference list and the ringer list |
+
+---
+
+## Session Statistics
+
+The Statistics card on the Session tab covers the current session: total entries, new rings, retraps, PIT tagged, flagged, and **Same Day Retraps (SDRs)**. An SDR is counted each time a ring number is caught again within the same session, so a bird caught twice is 1 SDR and a bird caught three times is 2. PIT Tagged counts real tag numbers only, not Missed or Could not tag.
 
 ---
 
@@ -340,16 +365,13 @@ The toggle bar sits below the main tabs and is shown only while the Entry tab is
 
 Tapping a slot switches the Entry form to that ringer's data. The other ringer's in-progress entry is held in memory — nothing is lost when switching ringers or when moving to another tab and back. After saving a record, the form clears and is ready for that ringer's next bird, while the other ringer's parked data remains intact.
 
-**Setting up the toggle bar:**
-1. Go to Session → Ringers Today and add each ringer's initials and name
-2. Under "Assign to toggle bar", select which ringer goes in slot 1 (blue) and slot 2 (orange)
-3. The assigned initials will be pre-filled in each new entry's Initials field automatically
+R1 and R2 are two bird slots, not two fixed people: ringers swap often, so the ringer is chosen in the Initials field for each bird. The slot shows those initials while the entry is in progress. To make ringers available in the Initials dropdown, add them under Session → Ringers Today.
 
 ---
 
 ## Exporting Data
 
-Every time an entry is saved with **Save ✓**, Quill Sync immediately downloads a CSV containing that single entry. The file is named:
+Every time an entry is saved, Quill Sync immediately downloads a CSV containing that single entry. The file is named:
 
 ```
 entry_save_YYYY-MM-DD-HH-MM-SS.csv
