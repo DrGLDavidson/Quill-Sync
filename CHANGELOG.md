@@ -2,6 +2,26 @@
 
 All notable changes to Quill Sync are documented here.
 
+## [Unreleased] - 2026-12-30 (same-day retraps and learning from entries)
+
+Closes #3.
+
+### Added
+
+- A note under Ring Number when the ring has already been entered on the same date: "This bird was caught today at 09:10".
+- Sex learned from an entry: when a bird has no sex on record (blank or U), the first entry sexed by a certain method sets it, and later entries are checked against it. A guess (method G) is never used.
+- Age learned from an entry: when a bird's hatch year is not known exactly, an entry with an informative age (1, 3, 3J, 4, 5 or 6) fills it in or narrows it, and later entries are checked against it.
+
+### Changed
+
+- "Flagged" in session statistics now counts entries saved with a warning as well as those saved with an error.
+- README: new sections on what the app learns during a session and on same-day retraps.
+
+### Notes
+
+- Nothing already known about a bird is overwritten by an entry; a disagreeing entry is flagged when entered.
+- Entries already saved are not re-checked when an individuals table is imported afterwards. Import the table before a session starts.
+
 ## [Unreleased] - 2026-12-30 (individuals import and age checking)
 
 ### Fixed

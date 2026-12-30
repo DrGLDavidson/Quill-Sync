@@ -298,6 +298,7 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
         <label>Ring Number</label>
         <input type="text" id="ringNo" placeholder="e.g. A123456" oninput="onRingInput()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
         <div class="flag" id="flag-ring"></div>
+        <div class="flag" id="flag-sdr"></div>
       </div>
     </div>
   </div>
@@ -725,8 +726,22 @@ function getIndividuals(){
       map[key].noRecords=(map[key].noRecords||0)+1;
       if(realPit(r.pittagNo)&&!map[key].pitTag)map[key].pitTag=realPit(r.pittagNo);
     }
+    learnFromEntry(map[key],r);
   });
   return map;
+}
+// Fill in what the record does not yet say about a bird from an entry, so later entries are checked against it.
+// Nothing already known is overwritten: an entry that disagrees is flagged when it is entered, not adopted.
+function learnFromEntry(ind,r){
+  // Sex: the first entry sexed by a certain method (anything but a guess).
+  if((!ind.sex||ind.sex==='U')&&(r.sex==='M'||r.sex==='F')&&r.sexingMethod!=='G')ind.sex=r.sex;
+  // Age: only codes that say something about hatch year (1, 3, 3J, 5 exact; 4, 6 "or earlier").
+  const a=String(r.age==null?'':r.age).trim().toUpperCase();
+  if(['1','3','3J','4','5','6'].indexOf(a)<0)return;
+  const h=hatchFromAge(a,r.date),cur=hatchInfo(ind);
+  if(!h||(cur&&cur.exact))return;
+  if(h.exact){if(!cur||h.year<=cur.year){ind.hatchYearEst=h.year;ind.hatchYearExact=true;}}
+  else if(!cur||h.year<cur.year){ind.hatchYearEst=h.year;ind.hatchYearExact=false;}
 }
 function getIndividual(ringNo){if(!ringNo)return null;return getIndividuals()[ringNo.toUpperCase()]||null;}
 
@@ -1116,7 +1131,7 @@ function collectValidationIssues(){
 }
 
 function runAllValidation(){
-  ['ring','species','sex','age','wing','weight','pit'].forEach(f=>setFlag(f,'',''));
+  ['ring','sdr','species','sex','age','wing','weight','pit'].forEach(f=>setFlag(f,'',''));
   ['ringNo','species','sex','age','wing','weight','pittagNo'].forEach(f=>setIS(f,''));
   const ring=$v('ringNo').toUpperCase(),species=$v('species').toUpperCase();
   const ringType=$v('ringType'),wing=parseFloat($v('wing')),weight=parseFloat($v('weight'));
@@ -1130,6 +1145,11 @@ function runAllValidation(){
     const ageVal=ageValidityForRetrap(ind,entryDate);
     const sug=ageVal?' · '+hatchText(ageVal)+' · age should be '+validAgesText(ageVal):'';
     setFlag('ring','✓ '+(ind.species||'?')+' '+(ind.sex||'—')+', first seen '+(ind.firstSeen||'?')+sug,'ok');setIS('ringNo','ok');
+  }
+  // Same-day retrap: say so, whatever the ring type entered.
+  if(ring&&entryDate){
+    const earlier=records.filter(r=>r.ringNo&&r.ringNo.toUpperCase()===ring&&r.date===entryDate).map(r=>r.time||'').sort();
+    if(earlier.length)setFlag('sdr','This bird was caught today at '+(earlier[earlier.length-1]||'an unrecorded time'),'info');
   }
   const issues=collectValidationIssues();
   const fieldsHit=new Set();
@@ -1394,7 +1414,7 @@ function renderSpeciesRef(){
 function updateStats(){
   const currentRecords=recordsForSession();
   const newR=currentRecords.filter(r=>r.ringType==='N').length,ret=currentRecords.filter(r=>r.ringType==='R').length;
-  const err=currentRecords.filter(r=>r.hasErrors).length,pit=currentRecords.filter(r=>realPit(r.pittagNo)).length;
+  const err=currentRecords.filter(r=>r.hasErrors||r.hasWarns).length,pit=currentRecords.filter(r=>realPit(r.pittagNo)).length;
   const ringCounts={};currentRecords.forEach(r=>{if(r.ringNo){const k=r.ringNo.toUpperCase();ringCounts[k]=(ringCounts[k]||0)+1;}});
   const sdr=Object.values(ringCounts).reduce((a,n)=>a+(n-1),0);
   document.getElementById('stats').innerHTML='<div class="stat-box"><div class="stat-num">'+currentRecords.length+'</div><div class="stat-lbl">Total</div></div><div class="stat-box"><div class="stat-num">'+newR+'</div><div class="stat-lbl">New</div></div><div class="stat-box"><div class="stat-num">'+ret+'</div><div class="stat-lbl">Retraps</div></div><div class="stat-box"><div class="stat-num">'+pit+'</div><div class="stat-lbl">PIT Tagged</div></div><div class="stat-box"><div class="stat-num">'+sdr+'</div><div class="stat-lbl">Same Day Retraps</div></div><div class="stat-box" style="'+(err?'border-color:var(--err)':'')+'"><div class="stat-num" style="'+(err?'color:var(--err)':'')+'">'+err+'</div><div class="stat-lbl">Flagged</div></div>';

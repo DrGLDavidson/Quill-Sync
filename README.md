@@ -215,7 +215,7 @@ Quill Sync stores three types of data, and uses these names throughout the app:
 
 ## Session Statistics
 
-The Statistics card on the Session tab covers the current session: total entries, new rings, retraps, PIT tagged, flagged, and **Same Day Retraps (SDRs)**. An SDR is counted each time a ring number is caught again within the same session, so a bird caught twice is 1 SDR and a bird caught three times is 2. PIT Tagged counts real tag numbers only, not Missed or Could not tag.
+The Statistics card on the Session tab covers the current session: total entries, new rings, retraps, PIT tagged, flagged (entries saved with an error or a warning), and **Same Day Retraps (SDRs)**. An SDR is counted each time a ring number is caught again within the same session, so a bird caught twice is 1 SDR and a bird caught three times is 2. PIT Tagged counts real tag numbers only, not Missed or Could not tag.
 
 ---
 
@@ -258,15 +258,24 @@ Other columns (`hatched_nestbox`, `nestling_letter_id`, `ambiguous_nestling_link
 
 Rows that are not birds are skipped: blank rows, rows whose ring number is `NA`, and the "Generated …" note the script writes at the bottom. After each import a report shows how many birds were imported, how many the import replaced, which rows were skipped and why, and whether any expected column was missing.
 
-### Derived Fields
+### What the app learns during a session
 
-For birds known only from entry records, the following are **calculated automatically** from those records and never stored separately:
+What the app knows about a bird is rebuilt from the imported tables plus every stored entry record each time it is needed, so it is always up to date with what has been saved, including earlier the same day.
 
-- **First seen** — date of earliest record for that ring number
-- **Last seen** — date of most recent record
-- **No. records** — count of all records for that ring number
-- **Hatch year** — from the age code and date of the first record; see [Age Code Logic](#age-code-logic)
-- **Sex** — from the first record, unless its sexing method is G (guess), in which case sex is left blank
+- **First seen, last seen, number of records** — updated by every entry
+- **PIT tag** — if the bird has none on record, the first real tag number entered is used
+- **Sex** — if the bird has no sex on record (blank or U), the first entry sexed by a certain method is used. A guess (method G) is never used
+- **Hatch year** — if the hatch year is not already known exactly, an entry with an informative age (1, 3, 3J, 4, 5 or 6) fills it in or narrows it; see [Age Code Logic](#age-code-logic)
+
+Nothing already known is overwritten. An entry that disagrees with the record raises an error when it is entered, and the record stays as it was.
+
+Later entries for the same bird are checked against all of this. For example, a blue tit with no sex on record that is sexed F by brood patch in the morning will raise a sex mismatch if it is entered as M in the afternoon.
+
+### Same-day retraps
+
+When a ring number has already been entered on the same date, a note appears under the Ring Number field: "This bird was caught today at 09:10". The entry is checked like any other retrap, against everything known about the bird including that morning's entry. Same-day retraps are counted in [Session Statistics](#session-statistics).
+
+Import an updated individuals table before a session starts, not partway through: entries already saved are not re-checked against a table imported afterwards.
 
 ---
 
