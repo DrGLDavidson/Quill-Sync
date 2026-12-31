@@ -6,7 +6,7 @@
 
 ---
 
-Quill Sync is a browser-based field data entry application for bird ringing and biometric studies. It runs entirely offline on a tablet or mobile device, requires no installation, and exports data as a standard CSV file compatible with downstream analysis pipelines. It was built for autumn and winter passerine ringing at mist-net stations, with real-time validation against BTO age codes, species biometric ranges, and individual bird histories.
+Quill Sync is a browser-based field data entry application for bird ringing and biometric studies. It runs entirely offline on a tablet or mobile device, requires no installation, and exports data as a standard CSV file compatible with downstream analysis pipelines. It was built for autumn and winter passerine ringing sessions, with real-time validation against BTO age codes, species biometric ranges, and individual bird histories.
 
 ---
 
@@ -24,7 +24,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 - [Species Reference](#species-reference)
 - [Age Code Logic](#age-code-logic)
 - [PIT Tag Scanning](#pit-tag-scanning)
-- [Dual Ringer Mode](#dual-ringer-mode)
+- [Bird Slots (R1, R2, R3)](#bird-slots-r1-r2-r3)
 - [Exporting Data](#exporting-data)
 - [Offline Use](#offline-use)
 - [Technical Notes](#technical-notes)
@@ -37,8 +37,8 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 ## Features
 
 - **Real-time validation** — wing length, weight, age codes, sex, species, and ring number checked on every keystroke, with colour-coded flags and a summary banner
-- **BTO EURING age code validation** — biologically impossible age codes flagged on retraps based on estimated hatch year and calendar year elapsed
-- **Individuals database** — import your existing individuals table from a CSV, or build it live from session records; retrap birds cross-checked automatically against history
+- **BTO EURING age code validation** — biologically impossible age codes flagged on re-encounters based on estimated hatch year and calendar year elapsed
+- **Individuals database** — import your existing individuals table from a CSV, or build it live from session records; re-encountered birds cross-checked automatically against history
 - **PIT tag barcode scanning** — rear camera scanner reads Code 128 barcodes directly into the PIT tag field; manual entry always available
 - **Bird slots (R1, R2 and an optional R3)** — up to three in-progress entries at once, toggled from a bar below the tabs on the Entry tab; each bird's data is held while the scribe switches between them
 - **Edit saved entries** — correct a saved entry from the Records tab; the entry is overwritten in place and re-checked
@@ -57,7 +57,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 2. **Copy it to your tablet** (via USB, email, cloud sync, or any file transfer method)
 3. **Open it in Chrome or Safari** — tap the file in your file manager, or open your browser and navigate to the file
 4. **Optional: add to home screen** — in Chrome tap ⋮ → *Add to Home screen*; in Safari tap Share → *Add to Home Screen*. This gives a full-screen, app-like experience
-5. **Start your session** — tap the Session tab, tap **＋ New Session**, choose your site name, date and trapping method, and tap **Create session**; add your ringers; set your ring series prefix and last number
+5. **Start your session** — tap the Session tab, tap **＋ New Session**, choose your site name, date and method, and tap **Create session**; add your ringers; set your ring series prefix and last number
 6. **Import your individuals database** (if you have one) — see [Individuals Database](#individuals-database)
 7. **Start entering birds** on the Entry tab
 
@@ -69,23 +69,23 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 
 ### Session Setup (do this before going to the field)
 
-A session is **one visit to one site on one date, with one trapping method**. Birds cannot be entered until a session has been started: until then the Entry tab shows "No session started" with a button to the Session tab.
+A session is **one visit to one site on one date, with one method**. Birds cannot be entered until a session has been started: until then the Entry tab shows "No session started" with a button to the Session tab.
 
 **Start a session** on the Session tab under **Start a New Session**. All three fields are required:
 
 | Field | What to choose |
 |---|---|
-| Site Name | From a list of the lab's sites (`rabbitEnclosure`, `greenhouse`, `blackdalePlantation`, `universityWoods`, `UEAWoods`, `newWoods`, `universityCampus`, `earlhamHall`, `charterWoods`, `m_woods`, `m_village`), or **Other** to type a new one. Exported as the `location` column |
+| Site Name | From a fixed list of site names, or **Other** to type a new one. Exported as the `location` column |
 | Session Date | Pre-populated with today; change if needed |
-| Trapping method | Mist net, Potter trap or Nestbox. Exported as the `trappingMethod` column |
+| Method | Chosen from a fixed list. Exported as the `trappingMethod` column |
 
-Tap **Create session**. The session ID combines the date and the site, for example `Session_2026-12-01_rabbitEnclosure`.
+Tap **Create session**. The session ID combines the date and the site, for example `Session_2026-12-01_siteA`.
 
-**Site, date and trapping method are fixed once the session is created.** They are recorded with every bird saved in that session and cannot be edited, per session or per bird. To use a different site, date or trapping method, start a new session. If you move to a different site on the same day, start a new session for it.
+**Site, date and method are fixed once the session is created.** They are recorded with every bird saved in that session and cannot be edited, per session or per bird. To use a different site, date or method, start a new session. If you move to a different site on the same day, start a new session for it.
 
 The Session tab then shows:
 
-- **Current Session** — a read-only summary of the session the Entry tab is using: its ID, site, date, trapping method and number of entry records.
+- **Current Session** — a read-only summary of the session the Entry tab is using: its ID, site, date, method and number of entry records.
 - **Stored Sessions** — every session on the device. The current one is outlined and marked "✓ Current session". Tap another to make it current; the Entry, Records and Statistics views all follow the current session. If an entry is in progress, you are warned that switching will discard it. A session with no entry records has a **Remove** button, for one created by mistake.
 
 Also on the Session tab:
@@ -95,19 +95,19 @@ Also on the Session tab:
 | Ringers Today | Add each ringer's initials and name |
 | Ring Series Shortcut | Enter the prefix and last number used, then tap **Save ring series**. It is kept with the current session |
 
-The Entry tab shows the current session's site, trapping method and date on a line above the form, and the header shows them too. The Entry tab uses separate Date and Time fields: the date is the session date, and the time comes from the device's local clock. Both work without an internet connection.
+The Entry tab shows the current session's site, method and date on a line above the form, and the header shows them too. The Entry tab uses separate Date and Time fields: the date is the session date, and the time comes from the device's local clock. Both work without an internet connection.
 
 ### Entering a Bird
 
-Fields appear in the order a ringer typically works through a bird in the hand:
+Fields appear in the order a ringer typically processes a bird:
 
 1. **Initials** — select the ringer from the dropdown for every bird; it returns to blank after each save
 2. **Date / Time** — auto-stamped when the form opens; read-only
-3. **Species code** — e.g. `ROBIN`, `BLUE`, `GRETI` — validated live against the species reference list
-4. **Ring Type** — N (new), R (retrap), X (dead), C (change), T (colour ring); starts blank and must be chosen
+3. **Species code** — e.g. `ROBIN`, `BLUTI`, `GRETI` — validated live against the species reference list
+4. **Ring Type** — N, R, X, C or T (the meanings are shown in the app); starts blank and must be chosen
 5. **Ring Number** — auto-capitalised; validated against individuals database
 6. **PIT Tag** — scan with the camera 📷 button or type manually; auto-capitalised
-7. **PIT Type** — N (new tag), R (retrap with existing tag), **Missed** (bird escaped or was released before the tag was read or fitted) or **Could not tag** (tagging was not possible). Choosing Missed or Could not tag fills the PIT Tag field with the same words
+7. **PIT Type** — N (new tag), R (retrap with existing tag), **Missed** (the tag was not read or fitted) or **Could not tag** (tagging was not possible). Choosing Missed or Could not tag fills the PIT Tag field with the same words
 8. **Age** — BTO EURING codes 0, 1, 2, 3, 3J, 4, 5 and 6; see [Age Code Logic](#age-code-logic)
 9. **Sex** — M, F, U, or blank if not scored
 10. **Sexing Method** — P (plumage), B (brood patch), C (cloacal), G (guess)
@@ -116,11 +116,11 @@ Fields appear in the order a ringer typically works through a bird in the hand:
 13. **Fecal Sample** — X (none), N (neat), R (RNA Shield) or G (glycerol)
 14. **Comment** — free text
 
-Wing and Weight each have a small dropdown beneath them: leave it on **Measured** and type the value, or choose **Missed** if the bird escaped or was released before the measurement was taken.
+Wing and Weight each have a small dropdown beneath them: leave it on **Measured** and type the value, or choose **Missed** if the measurement was not taken.
 
 ### Saving
 
-The Save button reads **Save R1**, **Save R2** or **Save R3**, matching the selected slot, and is the same colour for both. It stays greyed out until all required fields are complete, and a yellow warning line above it lists what is still needed, for example "⚠ Needs: age, wing".
+The Save button reads **Save R1**, **Save R2** or **Save R3**, matching the selected slot, and is the same colour for every slot. It stays greyed out until all required fields are complete, and a yellow warning line above it lists what is still needed, for example "⚠ Needs: age, wing".
 
 | Required field | Notes |
 |---|---|
@@ -131,7 +131,7 @@ The Save button reads **Save R1**, **Save R2** or **Save R3**, matching the sele
 | Wing, Weight | A value, or Missed |
 | Fecal Sample | X, N, R or G |
 
-Location and Comment are optional. Once Save is enabled, any validation flags still ask you to confirm before saving — you can save a flagged record anyway. The form then clears and timestamps itself ready for the next bird.
+Comment is optional. Once Save is enabled, any validation flags still ask you to confirm before saving — you can save a flagged record anyway. The form then clears and timestamps itself ready for the next bird.
 
 ### Validation Banner
 
@@ -148,7 +148,7 @@ Flags are **advisory only** — they never block entry. You can always save a fl
 
 ### Switching Between Ringers
 
-The toggle bar sits below the main tabs and is shown only on the Entry tab. It shows both ringers. Tap either side to switch. The current ringer's in-progress data is held while you work on the other bird — species and ring number are shown in the toggle bar so the scribe always knows who is who.
+The toggle bar sits below the main tabs and is shown only on the Entry tab. It shows each ringer's slot. Tap a slot to switch. The current ringer's in-progress data is held while you work on the other bird — species and ring number are shown in the toggle bar so the scribe always knows who is who.
 
 ---
 
@@ -178,9 +178,9 @@ The following fields are recorded per bird, and exported in this column order:
 
 | Field | Description |
 |---|---|
-| `sessionId` | Session ID, combining date and site, e.g. `Session_2026-12-01_Wicken-Fen` |
-| `location` | Site name from the session, e.g. `rabbitEnclosure` |
-| `date` | Date of capture (YYYY-MM-DD) |
+| `sessionId` | Session ID, combining date and site, e.g. `Session_2026-12-01_siteA` |
+| `location` | Site name from the session, e.g. `siteA` |
+| `date` | Date of encounter (YYYY-MM-DD) |
 | `species` | BTO species code |
 | `ringNo` | BTO ring number |
 | `ringType` | N / R / X / C / T |
@@ -190,12 +190,12 @@ The following fields are recorded per bird, and exported in this column order:
 | `wing` | Maximum flattened wing length (mm), or `Missed` |
 | `weight` | Body mass (g), or `Missed` |
 | `fecalSample` | X (none) / N (neat) / R (RNA Shield) / G (glycerol). Entries saved by earlier versions may hold Y or N meaning yes or no |
-| `time` | Time of capture (HH:MM) |
+| `time` | Time of encounter (HH:MM) |
 | `initials` | Ringer's initials |
 | `pittagNo` | PIT tag identifier (hex, capitalised), or `Missed` / `Could not tag` |
 | `pitType` | N / R / `Missed` / `Could not tag` |
 | `comment` | Free text |
-| `trappingMethod` | Mist net / Potter trap / Nestbox, from the session |
+| `trappingMethod` | The session's method |
 | `savedAt` | Full ISO 8601 timestamp of when record was saved |
 | `flagged` | ERROR / WARN / blank — validation status at time of saving |
 
@@ -207,7 +207,7 @@ The app has four tabs, in this order:
 
 | Tab | What it is for |
 |---|---|
-| Entry | Entering birds. The R1 / R2 toggle bar appears here only |
+| Entry | Entering birds. The R1 / R2 / R3 toggle bar appears here only |
 | Records | The entry records for the **selected session only**. A heading shows the session ID and record count |
 | Session | The current session, the list of stored sessions, ringers, ring series shortcut, statistics (including Same Day Retraps) and species reference |
 | Data | Everything stored on the device across **all sessions**: data summary, individuals import, and the Danger Zone |
@@ -216,15 +216,15 @@ Quill Sync stores three types of data, and uses these names throughout the app:
 
 | Type | Definition |
 |---|---|
-| **Entry Records** | One per bird handled: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session |
-| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date, trapping method and ring series shortcut. A session groups its entry records |
+| **Entry Records** | One per bird processed: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session |
+| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date, method and ring series shortcut. A session groups its entry records |
 | **Reference Data** | Shared across all sessions: imported individuals, the species reference list and the ringer list |
 
 ---
 
 ## Session Statistics
 
-The Statistics card on the Session tab covers the current session: total entries, new rings, retraps, PIT tagged, flagged (entries saved with an error or a warning), and **Same Day Retraps (SDRs)**. An SDR is counted each time a ring number is caught again within the same session, so a bird caught twice is 1 SDR and a bird caught three times is 2. PIT Tagged counts real tag numbers only, not Missed or Could not tag.
+The Statistics card on the Session tab covers the current session: total entries, new rings, retraps, PIT tagged, flagged (entries saved with an error or a warning), and **Same Day Retraps (SDRs)**. An SDR is counted each time a ring number is encountered again within the same session, so a bird encountered twice is 1 SDR and a bird encountered three times is 2. PIT Tagged counts real tag numbers only, not Missed or Could not tag.
 
 ---
 
@@ -242,7 +242,7 @@ The script writes two sheets with identical columns. Save each as a CSV and impo
 | Button | Sheet | Contains |
 |---|---|---|
 | **Import Individuals** | `Individuals` | Every ringed bird except nestlings never seen again |
-| **Import never-resighted nestlings** | `nestlings_never_resighted` | Nestlings ringed in the nest and not recorded since. These have an exact hatch year, so importing them lets the app check their age the first time they are retrapped |
+| **Import never-resighted nestlings** | `nestlings_never_resighted` | Nestlings ringed in the nest and not recorded since. These have an exact hatch year, so importing them lets the app check their age the first time they are re-encountered |
 
 **Each import replaces everything previously imported from that sheet.** It does not merge, so a bird removed or corrected in the source data is removed or corrected in the app. If a ring number appears in both tables, the `Individuals` row is used.
 
@@ -256,12 +256,12 @@ The script's column names are read as they are:
 | `first_seen`, `last_seen` | YYYY-MM-DD |
 | `n_records` | Number of records |
 | `ring_type_first` | N / R |
-| `age_first_seen` | Age code at first capture |
+| `age_first_seen` | Age code at first encounter |
 | `hatch_year` | A year (`2023`) or `before 2023`, meaning 2022 or earlier |
 | `hatch_year_exact` | yes / no |
 | `first_location` | Free text |
 | `pit_tag` | Converted to upper case |
-| `sex_conflict`, `species_conflict`, `conflict_details` | A bird marked YES raises a warning, with the details, when it is retrapped |
+| `sex_conflict`, `species_conflict`, `conflict_details` | A bird marked YES raises a warning, with the details, when it is re-encountered |
 
 Other columns (`hatched_nestbox`, `nestling_letter_id`, `ambiguous_nestling_link`, `first_row_in_ringing_data`) are ignored. The older column names (Ring No, No. records, Age (first), Hatch year (est.)) are still recognised.
 
@@ -282,7 +282,7 @@ Later entries for the same bird are checked against all of this. For example, a 
 
 ### Same-day retraps
 
-When a ring number has already been entered on the same date, a note appears under the Ring Number field: "This bird was caught today at 09:10". The entry is checked like any other retrap, against everything known about the bird including that morning's entry. Same-day retraps are counted in [Session Statistics](#session-statistics).
+When a ring number has already been entered on the same date, a note under the Ring Number field gives the time of the earlier entry. The entry is checked like any other re-encounter, against everything known about the bird including that morning's entry. Same-day retraps are counted in [Session Statistics](#session-statistics).
 
 Import an updated individuals table before a session starts, not partway through: entries already saved are not re-checked against a table imported afterwards.
 
@@ -303,7 +303,7 @@ The **Data tab** shows everything stored on the device, across all sessions.
 
 ### Danger Zone
 
-> **Do not delete entries or sessions until an updated individuals table has been imported.** Known individuals are built from the imported table plus the stored entry records, so deleted entries are no longer used for retrap checks.
+> **Do not delete entries or sessions until an updated individuals table has been imported.** Known individuals are built from the imported table plus the stored entry records, so deleted entries are no longer used for checks on re-encountered birds.
 
 All destructive actions that affect every session live in the Danger Zone at the bottom of the Data tab. Each one opens a confirmation dialog stating exactly what will be deleted and that it cannot be undone, and each reports success or failure afterwards. Export anything you need first.
 
@@ -320,11 +320,11 @@ After session records are cleared, a blank session for today's date is started.
 
 Tap an entry on the Records tab, then **Edit**. The entry's fields open for editing there, separately from the Entry tab, so a bird in progress on the Entry tab is not disturbed.
 
-- All the bird's details can be changed. The date, time, site and trapping method belong to the session and are kept as they were.
-- The same checks and required fields apply as for a new entry. The entry is checked against what was known when it was caught: the imported table and any earlier entries, but not later captures of the same bird.
+- All the bird's details can be changed. The date, time, site and method belong to the session and are kept as they were.
+- The same checks and required fields apply as for a new entry. The entry is checked against what was known when it was processed: the imported table and any earlier entries, but not later encounters of the same bird.
 - **Save changes** overwrites the stored entry. No extra copy is kept and nothing is added to the export to mark it as edited. A backup of the corrected entry is downloaded as `entry_edit_YYYY-MM-DD-HH-MM-SS.csv`.
 - **Cancel edit** discards the changes and returns to the entry's details.
-- After an edit or a delete, the other stored entries for the same ring are re-checked and their status symbols updated. For example, if a same-day retrap was flagged with a sex mismatch because the first entry was wrong, correcting the first entry clears the flag on the second.
+- After an edit or a delete, the other stored entries for the same ring are re-checked and their status symbols updated. For example, if a same-day re-encounter was flagged with a sex mismatch because the first entry was wrong, correcting the first entry clears the flag on the second.
 - The ring series is not advanced by an edit.
 
 ### Deleting from the Records tab
@@ -358,7 +358,7 @@ Quill Sync uses the BTO/EURING age code system. Age codes above 6 are not used f
 
 ### Age codes
 
-| Code | Meaning | Hatch year for a bird caught in year Y |
+| Code | Meaning | Hatch year for a bird encountered in year Y |
 |---|---|---|
 | 1 | Pullus (nestling) | Y, exact |
 | 2 | Full grown, hatching year unknown | Y or earlier |
@@ -370,7 +370,7 @@ Quill Sync uses the BTO/EURING age code system. Age codes above 6 are not used f
 
 ### Scoring age through the year
 
-Age is scored from the plumage of the bird in the hand, so the codes that can be used depend on the time of year:
+Age is scored from the plumage of the bird, so the codes that can be used depend on the time of year:
 
 | Time of year | Codes in use |
 |---|---|
@@ -378,13 +378,13 @@ Age is scored from the plumage of the bird in the hand, so the codes that can be
 | June to August (transition) | The switch from 5 / 6 to 4 happens as each bird finishes its moult, not on a fixed date, so **4**, **5** and **6** are all accepted for a bird not hatched this year. The app asks for a moult check on a 4 or a 6 |
 | September to December | **3** hatched this year, **4** older, including birds that were a 6 in spring. **6** is not used |
 
-A **5** from July onwards is only possible when a bird hatched last year is caught during its first complete moult, with the retained juvenile feathers still visible, so the app asks for confirmation. Most birds have finished that moult by October, after which a 5 is highly unusual.
+A **5** from July onwards is only possible when a bird hatched last year is encountered during its first complete moult, with the retained juvenile feathers still visible, so the app asks for confirmation. Most birds have finished that moult by October, after which a 5 is highly unusual.
 
 On 1 January a 3 becomes a 5 and a 4 becomes a 6. The two even codes mean different things: **4** is "not hatched this calendar year, hatched sometime before", and **6** is "not hatched last calendar year, hatched sometime before". After the breeding season a bird in adult plumage is a 4, even if it was known to be a 6 that spring, and after its first complete moult a bird hatched the previous year can no longer be told from older birds, so it too is scored 4 for the rest of that year.
 
-### Retrap age validation
+### Age validation on re-encounter
 
-When a retrap is entered, the app works out what is known about the bird's hatch year, from the imported table or from its first entry record. It does not demand the most precise age the records could give. It only rejects an age that is impossible for that bird, or that is not used at that time of year.
+When a re-encountered bird is entered, the app works out what is known about the bird's hatch year, from the imported table or from its first entry record. It does not demand the most precise age the records could give. It only rejects an age that is impossible for that bird, or that is not used at that time of year.
 
 | What is known | January to May | June to August | September to December |
 |---|---|---|---|
@@ -393,11 +393,11 @@ When a retrap is entered, the app works out what is known about the bird's hatch
 | Hatched two or more years ago (exact) | 6 | 4 or 6 | 4 |
 | Hatched last year or earlier | 5 or 6 | 4, 5 or 6 | 4, or 5 with a warning |
 | Hatched before last year | 6 | 4 or 6 | 4 |
-| Hatched this year or earlier (first caught this year as a 2) | Any | Any | Any |
+| Hatched this year or earlier (first encountered this year as a 2) | Any | Any | Any |
 
 Example, a bird ringed 14 November 2026 as a 3:
 
-| Retrapped | Accepted age |
+| Re-encountered | Accepted age |
 |---|---|
 | December 2026 | 3 |
 | January 2027 | 5 |
@@ -411,7 +411,7 @@ An age that does not fit raises an error stating what is known about the hatch y
 
 ### Seasonal warnings
 
-These apply to every entry, whether or not the bird is in the individuals table. This covers new birds and retraps ringed elsewhere.
+These apply to every entry, whether or not the bird is in the individuals table. This covers new birds and re-encountered birds ringed elsewhere.
 
 | Age | When | Warning |
 |---|---|---|
@@ -439,13 +439,13 @@ The 📷 button on the PIT Tag field opens a camera overlay that scans **Code 12
 - If the camera struggles to focus, a clip-on macro lens (widely available, inexpensive) helps significantly
 - Manual entry is always available as a fallback
 
-**PIT tag conflict:** If a retrap bird already has a different PIT tag on record, Quill Sync flags this as an error and opens a dedicated confirmation dialogue. You can either go back and correct a scan error, or confirm a genuine tag replacement — which updates the individuals database.
+**PIT tag conflict:** If a re-encountered bird already has a different PIT tag on record, Quill Sync flags this as an error and opens a dedicated confirmation dialogue. You can either go back and correct a scan error, or confirm a genuine tag replacement — which updates the individuals database.
 
 ---
 
-## Dual Ringer Mode
+## Bird Slots (R1, R2, R3)
 
-The toggle bar sits below the main tabs and is shown only while the Entry tab is selected. It shows two bird slots, **R1** and **R2**, each displaying the initials chosen for that bird and its species and ring number so far.
+The toggle bar sits below the main tabs and is shown only while the Entry tab is selected. It shows the bird slots **R1** and **R2**, and **R3** if it has been switched on, each displaying the initials chosen for that bird and its species and ring number so far.
 
 Tapping a slot switches the Entry form to that bird. The other entries are held in memory — nothing is lost when switching slots or when moving to another tab and back. After saving a record, the form clears and is ready for that slot's next bird, while the other slots keep their data.
 
@@ -492,12 +492,12 @@ Quill Sync is designed to work without internet access in the field. All data is
 ## Technical Notes
 
 - **No server, no database, no accounts** — Quill Sync is a single static HTML file
-- **Storage:** browser `localStorage`, scoped to the file's origin. Sessions are stored under `qs_sessions` using keys such as `Session_2026-09-27_Wicken-Fen`; records are stored under `qs_records` with a matching `sessionId`. Data saved by earlier versions (sessions keyed by date only) is converted automatically on first load, using each entry's own date and site. Approximately 5MB limit — sufficient for thousands of records per session
+- **Storage:** browser `localStorage`, scoped to the file's origin. Sessions are stored under `qs_sessions` using keys such as `Session_2026-09-27_siteA`; records are stored under `qs_records` with a matching `sessionId`. Data saved by earlier versions (sessions keyed by date only) is converted automatically on first load, using each entry's own date and site. Approximately 5MB limit — sufficient for thousands of records per session
 - **Compatibility:** tested in Chrome (Android and desktop) and Safari (iOS). Any modern browser from 2020 onwards should work
 - **Data persistence:** sessions and records survive browser restarts but will be lost if you clear browser site data. Export your CSV at the end of every session
 - **Multiple devices:** data does not sync between devices. Each device maintains its own independent record store. If two scribes are working on separate tablets, export and merge CSVs afterwards
 - **ZXing barcode library:** loaded from `cdnjs.cloudflare.com` on first use. Version pinned to 0.21.3 for stability
-- **File size:** approximately 150KB including the embedded logo
+- **File size:** approximately 210KB including the embedded logo
 
 ---
 
@@ -534,7 +534,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial 4.0 In
 
 If you use Quill Sync in your research, please cite it as:
 
-> Davidson Lab, ACME Research (2025). *Quill Sync: field biometric data capture for bird ringing studies* [Software]. Available at: https://github.com/[your-username]/quillsync
+> Davidson Lab, ACME Research (2026). *Quill Sync: field biometric data capture for bird ringing studies* [Software]. Available at: https://github.com/DrGLDavidson/Quill-Sync
 
 A BibTeX entry is available in `CITATION.bib`.
 
