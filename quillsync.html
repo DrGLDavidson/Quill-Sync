@@ -82,6 +82,11 @@ select option{background:var(--surf2);}
 .flag.f-warn{background:#3d3410;color:#ffe08a;}
 .flag.f-ok{background:#16343a;color:#8fe3dc;}
 .flag.f-info{background:#1a2e3d;color:#80c8e8;}
+.next-ring{display:none;width:100%;margin-top:5px;background:var(--surf2);border:2px solid var(--accent);border-radius:8px;color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:11px 10px;min-height:46px;cursor:pointer;text-align:left;}
+.next-ring.show{display:block;}
+.series-list{display:flex;flex-direction:column;gap:5px;margin-top:8px;}
+.series-text{flex:1;font-size:13px;}
+.series-text b{color:var(--accent);margin-right:6px;}
 
 .val-banner{border-radius:var(--radius);padding:8px 11px;font-size:12px;font-weight:600;display:none;line-height:1.6;}
 .val-banner.show{display:block;}
@@ -324,6 +329,8 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
         <input type="text" id="ringNo" placeholder="e.g. A123456" oninput="onRingInput()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
         <div class="flag" id="flag-ring"></div>
         <div class="flag" id="flag-sdr"></div>
+        <button type="button" class="next-ring" id="nextRingBtn" onclick="fillNextRing()"></button>
+        <div class="flag" id="flag-ringhint"></div>
       </div>
     </div>
   </div>
@@ -492,16 +499,6 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
   </div>
 
   <div class="card">
-    <div class="card-title">Ring Series Shortcut</div>
-    <p style="font-size:12px;color:var(--text2);margin:0 0 8px">Auto-increments after each save.</p>
-    <div class="form-grid">
-      <div class="field"><label>Prefix</label><input type="text" id="ringPrefix" placeholder="A" maxlength="4" autocorrect="off" autocapitalize="characters"></div>
-      <div class="field"><label>Last Number Used</label><input type="number" id="ringLastNum" placeholder="123456" inputmode="numeric"></div>
-    </div>
-    <div style="margin-top:8px;" class="btn-row"><button class="btn btn-secondary" onclick="saveRingSeries()">Save ring series</button><button class="btn btn-secondary" onclick="applyNextRing()">▶ Fill Next Ring Now</button></div>
-  </div>
-
-  <div class="card">
     <div class="card-title">Statistics</div>
     <div class="stat-grid" id="stats" style="grid-template-columns:repeat(3,1fr);"></div>
     <div style="margin-top:10px;">
@@ -545,9 +542,9 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
       <dt>Entry Records</dt>
       <dd>One per bird handled: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session.</dd>
       <dt>Session Records</dt>
-      <dd>One per site visit: site name, date, trapping method and ring series shortcut. A session groups its entry records.</dd>
+      <dd>One per site visit: site name, date and trapping method. A session groups its entry records.</dd>
       <dt>Reference Data</dt>
-      <dd>Shared across all sessions: imported individuals, the species reference list and the ringer list.</dd>
+      <dd>Shared across all sessions: imported individuals, ring series, the species reference list and the ringer list.</dd>
     </dl>
   </div>
 
@@ -566,6 +563,18 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
   </div>
   <div id="individualsList" style="display:none"></div>
 
+  <div class="card">
+    <div class="card-title">Ring Series</div>
+    <p class="data-note">Upload a CSV (or tab-separated file) of your ring series, current and used-up strings together, with the columns <b>ring_size</b>, <b>series_start</b> and <b>series_end</b>, for example A, BLK5601, BLK5700. Each import replaces the ring series stored before. Ring series are used to check that a ring is one of yours and the right size for the species, and to offer the next ring for a new bird.</p>
+    <input type="file" id="seriesFile" accept=".csv,.tsv,.txt" style="display:none" onchange="importSeriesFile(event)">
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="pickSeriesImport()">📂 Import ring series</button>
+      <button class="btn btn-secondary" id="seriesToggleBtn" onclick="toggleSeries()">Show ring series</button>
+    </div>
+    <div class="data-status st-info" id="seriesStatus" style="margin-top:8px;"></div>
+    <div id="seriesList" class="series-list" style="display:none"></div>
+  </div>
+
   <div class="card danger-card">
     <div class="card-title" style="color:var(--err)">⚠ Danger Zone</div>
     <p class="data-note">These actions permanently delete data from this device and cannot be undone. Export anything you need first.</p>
@@ -579,7 +588,7 @@ body.light .logo-disc{box-shadow:0 0 0 1px var(--border);}
       <button class="btn btn-danger" onclick="askClearSessions()">Clear</button>
     </div>
     <div class="danger-row">
-      <div class="danger-text"><div class="danger-name">Clear Reference Data</div><div class="danger-desc">Deletes imported individuals and the ringer list, and returns the species reference list to its defaults.</div></div>
+      <div class="danger-text"><div class="danger-name">Clear Reference Data</div><div class="danger-desc">Deletes imported individuals, ring series and the ringer list, and returns the species reference list to its defaults.</div></div>
       <button class="btn btn-danger" onclick="askClearReference()">Clear</button>
     </div>
     <div class="danger-row">
@@ -745,6 +754,7 @@ const DEFAULT_SPECIES=[
 ];
 
 let records=[],importedIndividuals=[],speciesDB={},ringers=[],sessions={},importMeta={};
+let ringSeries=[],ringSeriesMeta={};
 let session=blankSession(today());
 let activeRinger=1,ringerState={1:{},2:{},3:{}},slotCount=2;
 let confirmYesCb=null,pitReplaceContext=null;
@@ -755,7 +765,7 @@ function $v(id){const el=document.getElementById(id);return el?el.value:'';}
 function siteSlug(site){return (site||'').trim().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}_-]/gu,'')||'NoSite';}
 function makeSessionId(date,site){return 'Session_'+date+'_'+siteSlug(site);}
 function sessionIdFor(date,site){const want=makeSessionId(date,site).toLowerCase();return Object.keys(sessions).find(k=>k.toLowerCase()===want)||null;}
-function blankSession(date,site){const d=date||today(),st=(site||'').trim();return{id:makeSessionId(d,st),site:st,date:d,trappingMethod:'',ringPrefix:'',ringLastNum:''};}
+function blankSession(date,site){const d=date||today(),st=(site||'').trim();return{id:makeSessionId(d,st),site:st,date:d,trappingMethod:''};}
 function normaliseSession(data){const d=data||{};const b=blankSession(d.date,d.site);return{...b,...d,id:b.id,site:b.site,date:b.date};}
 // Sort key that puts entries in the order they were caught.
 function recKey(r){return (r.date||'')+'T'+(r.time||'')+'#'+String(r.id||0).padStart(16,'0');}
@@ -884,6 +894,8 @@ function loadState(){
     records=JSON.parse(localStorage.getItem('qs_records')||'[]');
     importedIndividuals=JSON.parse(localStorage.getItem('qs_imported')||'[]');
     importMeta=JSON.parse(localStorage.getItem('qs_import_meta')||'{}');
+    ringSeries=JSON.parse(localStorage.getItem('qs_ring_series')||'[]');
+    ringSeriesMeta=JSON.parse(localStorage.getItem('qs_ring_series_meta')||'{}');
     speciesDB=JSON.parse(localStorage.getItem('qs_species')||'{}');
     ringers=JSON.parse(localStorage.getItem('qs_ringers')||'[]');
     sessions=JSON.parse(localStorage.getItem('qs_sessions')||'{}');
@@ -908,6 +920,8 @@ function persist(){
     localStorage.setItem('qs_records',JSON.stringify(records));
     localStorage.setItem('qs_imported',JSON.stringify(importedIndividuals));
     localStorage.setItem('qs_import_meta',JSON.stringify(importMeta));
+    localStorage.setItem('qs_ring_series',JSON.stringify(ringSeries));
+    localStorage.setItem('qs_ring_series_meta',JSON.stringify(ringSeriesMeta));
     localStorage.setItem('qs_species',JSON.stringify(speciesDB));
     localStorage.setItem('qs_ringers',JSON.stringify(ringers));
     localStorage.setItem('qs_session',JSON.stringify(session));
@@ -930,8 +944,6 @@ function stampDateTime(){document.getElementById('entryDate').value=session.date
 function sessionReady(x){x=x||session;return !!(x&&x.site&&x.trappingMethod);}
 function sessionLine(x){return (x.site||'No site')+' · '+(x.trappingMethod||'No trapping method')+' · '+x.date;}
 function populateSessionFields(){
-  document.getElementById('ringPrefix').value=session.ringPrefix;
-  document.getElementById('ringLastNum').value=session.ringLastNum;
   renderCurrentSession();updateEntryGate();
 }
 // The Current Session card is read-only: it shows what the Entry tab is using.
@@ -1046,11 +1058,6 @@ function createSession(){
   };
   if(hasEntryInProgress()){showDanger('Start new session?','There is an unsaved entry in progress on the Entry tab. Starting a new session will discard it.','Start new session',false,go);return;}
   go();
-}
-function saveRingSeries(){
-  session.ringPrefix=$v('ringPrefix').toUpperCase();session.ringLastNum=$v('ringLastNum');
-  const ok=persist();populateSessionFields();
-  showNotice(ok?'Ring series saved':'Could not save',ok?(sessions[session.id]?'Saved for '+session.id+'.':'Start a session first: the ring series is kept with the session.'):'The ring series could not be saved to browser storage.');
 }
 function updateSessionChip(){const c=document.getElementById('sessionChip');c.textContent='';const ready=sessionReady();[ready?session.site+' · '+session.trappingMethod:'No session',ready?session.date:''].forEach((t,i)=>{if(i)c.appendChild(document.createElement('br'));c.appendChild(document.createTextNode(t));});}
 
@@ -1201,6 +1208,9 @@ function collectValidationIssues(d,excludeId,beforeKey){
   const wing=parseFloat(d.wing),weight=parseFloat(d.weight);
   const entryDate=(d.entryDate||'').trim();
   const ind=ring?getIndividual(ring,excludeId,beforeKey):null,sp=speciesDB[species];
+  // Ring series checks apply to new rings and retraps only, and only once a ring series file has been imported.
+  const checkSeries=(ringType==='N'||ringType==='R')&&ring&&ringSeries.length>0;
+  const inSeries=checkSeries?seriesFor(ring):[];
   if(species&&!sp)issues.push({level:'warn',msg:'"'+species+'" not in species reference list',field:'species'});
   if(sp&&!isNaN(wing)&&((sp.wingMin&&wing<sp.wingMin)||(sp.wingMax&&wing>sp.wingMax)))
     issues.push({level:'err',msg:'Wing '+wing+'mm outside range for '+species+': '+sp.wingMin+'–'+sp.wingMax+'mm',field:'wing'});
@@ -1209,9 +1219,10 @@ function collectValidationIssues(d,excludeId,beforeKey){
   if(ringType==='N'&&ring){
     if(ind)issues.push({level:'err',msg:'Ring '+ring+' already known — first seen '+(ind.firstSeen||'?')+' as '+(ind.species||'?'),field:'ring'});
     else if(recordsForSession().some(r=>r.id!==excludeId&&(!beforeKey||recKey(r)<beforeKey)&&r.ringNo&&r.ringNo.toUpperCase()===ring))issues.push({level:'err',msg:'Ring '+ring+' already in '+session.id,field:'ring'});
+    if(checkSeries&&!inSeries.length)issues.push({level:'warn',msg:'Ring '+ring+' is not in any imported ring series — check the ring number',field:'ring'});
   }
   if(ringType==='R'&&ring){
-    if(!ind){issues.push({level:'warn',msg:'Ring '+ring+' not found in individuals — verify ring number',field:'ring'});}
+    if(!ind){issues.push({level:'warn',msg:checkSeries&&!inSeries.length?'Ring '+ring+' not found in individuals or in any imported ring series — check for a typo (it may be a bird ringed by another group)':'Ring '+ring+' not found in individuals — verify ring number',field:'ring'});}
     else{
       if(species&&ind.species&&species!==ind.species.toUpperCase())issues.push({level:'err',msg:'Species mismatch: entered '+species+', individual says '+ind.species,field:'species'});
       if(sex&&sex!=='U'&&ind.sex&&ind.sex!=='U'&&sex!==ind.sex&&d.sexingMethod!=='G')issues.push({level:'err',msg:'Sex mismatch: entered '+sex+', individual says '+ind.sex,field:'sex'});
@@ -1222,6 +1233,12 @@ function collectValidationIssues(d,excludeId,beforeKey){
       if(ind.sexConflict||ind.speciesConflict)issues.push({level:'warn',msg:(ind.speciesConflict?'Species':'Sex')+' conflict on record for '+ring+(ind.conflictDetails?': '+ind.conflictDetails:''),field:ind.speciesConflict?'species':'sex'});
       if(pitTag&&ind.pitTag&&pitTag!==ind.pitTag.toUpperCase())issues.push({level:'err',msg:'PIT tag mismatch: entered '+pitTag+', individual has '+ind.pitTag,field:'pit',pitConflict:true});
     }
+  }
+  // Ring size: the series the ring belongs to must be the size this species takes.
+  if(checkSeries&&inSeries.length){
+    const rs=ringSizeInfo(species,age);
+    if(rs&&!inSeries.some(x=>rs.sizes.indexOf(x.size)>=0))
+      issues.push({level:'err',msg:'Ring size mismatch: '+ring+' is a size '+inSeries[0].size+' ring ('+seriesLabel(inSeries[0])+'), but '+species+rs.who+' takes size '+rs.label,field:'ring'});
   }
   // Seasonal checks. These apply to every entry, including new birds and retraps not in the individuals table.
   const period=agePeriod(entryDate),retrapVal=ringType==='R'&&ind?ageValidityForRetrap(ind,entryDate):null;
@@ -1243,7 +1260,7 @@ function collectValidationIssues(d,excludeId,beforeKey){
 }
 
 function runAllValidation(){
-  ['ring','sdr','species','sex','age','wing','weight','pit'].forEach(f=>setFlag(f,'',''));
+  ['ring','sdr','ringhint','species','sex','age','wing','weight','pit'].forEach(f=>setFlag(f,'',''));
   ['ringNo','species','sex','age','wing','weight','pittagNo'].forEach(f=>setIS(f,''));
   const ring=$v('ringNo').toUpperCase(),species=$v('species').toUpperCase();
   const ringType=$v('ringType'),wing=parseFloat($v('wing')),weight=parseFloat($v('weight'));
@@ -1266,7 +1283,8 @@ function runAllValidation(){
   const issues=collectValidationIssues();
   const fieldsHit=new Set();
   const fim={ring:'ringNo',species:'species',sex:'sex',age:'age',wing:'wing',weight:'weight',pit:'pittagNo'};
-  issues.forEach(issue=>{
+  // Under each field show its most serious flag: errors before warnings.
+  issues.filter(i=>i.level==='err').concat(issues.filter(i=>i.level!=='err')).forEach(issue=>{
     if(!fieldsHit.has(issue.field)){fieldsHit.add(issue.field);setFlag(issue.field,issue.msg,issue.level);setIS(fim[issue.field]||issue.field,issue.level==='err'?'err':'warn');}
   });
   const errs=issues.filter(i=>i.level==='err'),warns=issues.filter(i=>i.level==='warn');
@@ -1275,6 +1293,7 @@ function runAllValidation(){
   else if(warns.length){banner.textContent='⚠ '+warns.map(i=>i.msg).join('  ·  ');banner.className='val-banner show b-warn';}
   else{banner.textContent='';banner.className='val-banner';}
   updateRingerPreview(activeRinger,getFormData());
+  updateNextRing();
   updateSaveState();
 }
 
@@ -1314,7 +1333,7 @@ function doSaveRecord(issues){
     wing:bioValue('wing'),weight:bioValue('weight'),fecalSample:$v('fecalSample'),
     initials:$v('initials'),pittagNo:pitTagValue(),pitType:$v('pitType'),
     comment:$v('comment'),ringer:activeRinger,hasErrors,hasWarns};
-  records.push(record);persist();updateStats();advanceRingSeries();
+  records.push(record);persist();updateStats();
   downloadCSV([record],'entry_save_'+fileTimestamp()+'.csv');
   const btn=document.getElementById('saveBtn');
   btn.textContent='✓ Saved R'+activeRinger;saveFlashUntil=Date.now()+900;setTimeout(updateSaveState,950);
@@ -1330,6 +1349,7 @@ function clearFormFields(){
   ['pitType','ringType','age','sex','sexingMethod','fecalSample'].forEach(id=>{const el=document.getElementById(id);if(el.tagName==='SELECT')el.selectedIndex=0;});
   setBio('wing','');setBio('weight','');syncPitLock();
   document.querySelectorAll('.flag').forEach(f=>{f.textContent='';f.className='flag';});
+  const nb=document.getElementById('nextRingBtn');if(nb){nb.className='next-ring';nb.textContent='';nb.dataset.ring='';}
   document.querySelectorAll('#panel-entry input, #panel-entry select').forEach(e=>e.classList.remove('is-err','is-warn','is-ok'));
   document.getElementById('valBanner').className='val-banner';
 }
@@ -1353,16 +1373,208 @@ function pitReplaceYes(){
 }
 function pitReplaceNo(){document.getElementById('pitReplaceModal').classList.remove('open');pitReplaceContext=null;}
 
-function applyNextRing(){
-  if(!session.ringPrefix||session.ringLastNum==='')return alert('Set ring series in Session tab first');
-  const next=parseInt(session.ringLastNum)+1;const pad=String(session.ringLastNum).length;
-  document.getElementById('ringNo').value=session.ringPrefix+String(next).padStart(pad,'0');
-  runAllValidation();showPanel('entry');
+// ═══ RING SERIES ═══
+// Ring sizes per species are set here in the code and reflect the Davidson Lab's population; change them for yours.
+// fg = full grown, pul = pullus (age code 1 only). One size per age class: any other size is flagged.
+// Sparrowhawk takes D (male) or E (female): either is accepted and no next ring is offered.
+const RING_SIZES={
+  BLABI:{fg:'C',pul:'C'},BLACA:{fg:'A',pul:'B'},BLUTI:{fg:'A',pul:'A'},BULLF:{fg:'A',pul:'B'},CETWA:{fg:'A',pul:'A'},CHAFF:{fg:'A',pul:'A'},
+  CHIFF:{fg:'AA',pul:'AA'},COATI:{fg:'A',pul:'A'},COMRE:{fg:'A',pul:'A'},DUNNO:{fg:'B',pul:'B'},FIELD:{fg:'C',pul:'C'},FICRE:{fg:'AA',pul:'AA'},
+  GARWA:{fg:'A',pul:'B'},GDCRE:{fg:'AA',pul:'AA'},GOLDF:{fg:'A',pul:'A'},GRSWO:{fg:'C',pul:'C'},GRETI:{fg:'A',pul:'B'},GREFI:{fg:'B',pul:'B'},
+  HOUSP:{fg:'B',pul:'B'},JACKD:{fg:'E',pul:'E'},JAY:{fg:'D2',pul:'E'},KESTR:{fg:'E',pul:'E'},LESRE:{fg:'A',pul:'A'},LESWH:{fg:'A',pul:'A'},
+  LINNE:{fg:'A',pul:'A'},LOTTI:{fg:'AA',pul:'AA'},MAGPI:{fg:'E',pul:'E'},MARTI:{fg:'A',pul:'A'},MISTH:{fg:'C',pul:'C'},NUTCH:{fg:'B',pul:'B'},
+  PIEFL:{fg:'A',pul:'A'},REEBU:{fg:'A',pul:'B'},REEWA:{fg:'A',pul:'A'},REDST:{fg:'A',pul:'A'},REDWI:{fg:'CC',pul:'CC'},ROBIN:{fg:'A',pul:'A'},
+  SEDWA:{fg:'A',pul:'A'},SISKI:{fg:'A',pul:'A'},SONTH:{fg:'CC',pul:'CC'},SPARR:{either:['D','E'],note:'Sparrowhawk: male D, female E. No next ring is offered for this species.'},SPOFL:{fg:'A',pul:'A'},STOCH:{fg:'A',pul:'A'},
+  SWIFT:{fg:'SO',pul:'SO'},TREEC:{fg:'AA',pul:'AA'},TRESP:{fg:'A',pul:'B'},WHEAT:{fg:'A',pul:'B'},WINCH:{fg:'A',pul:'A'},WHITE:{fg:'A',pul:'A'},
+  WILTI:{fg:'A',pul:'A'},WILWA:{fg:'AA',pul:'AA'},WOOWA:{fg:'AA',pul:'A'},WREN:{fg:'AA',pul:'AA'},YELHA:{fg:'B',pul:'B'}
+};
+let seriesShown=false,seriesEditId=null;
+function parseRing(v){const m=/^([A-Z]+)(\d+)$/.exec(String(v==null?'':v).toUpperCase().trim());return m?{prefix:m[1],num:parseInt(m[2],10),width:m[2].length}:null;}
+function fmtRing(prefix,num,width){return prefix+String(num).padStart(width,'0');}
+function seriesLabel(x){return fmtRing(x.prefix,x.start,x.width)+' to '+fmtRing(x.prefix,x.end,x.width);}
+function seriesKey(x){return x.size+'|'+x.prefix+'|'+x.width+'|'+x.start+'|'+x.end;}
+function nSeries(n){return n+' ring series';}
+// A ring belongs to a series when its letters are the same and its number falls between start and end.
+function seriesFor(ring){const p=parseRing(ring);if(!p)return [];return ringSeries.filter(x=>x.prefix===p.prefix&&x.width===p.width&&p.num>=x.start&&p.num<=x.end);}
+// Builds one series from its three values. Returns {series} or {error}.
+function makeSeries(size,start,end){
+  size=String(size==null?'':size).toUpperCase().replace(/\s+/g,'');
+  start=String(start==null?'':start).trim();end=String(end==null?'':end).trim();
+  if(!size)return{error:'no ring size'};
+  if(!start)return{error:'no series start'};
+  if(!end)return{error:'no series end'};
+  const a=parseRing(start),b=parseRing(end);
+  if(!a)return{error:'series start is not letters followed by numbers'};
+  if(!b)return{error:'series end is not letters followed by numbers'};
+  if(a.prefix!==b.prefix)return{error:'start and end have different letters'};
+  if(a.width!==b.width)return{error:'start and end have a different number of digits'};
+  if(b.num<a.num)return{error:'end is before start'};
+  return{series:{size,prefix:a.prefix,start:a.num,end:b.num,width:a.width}};
 }
-function advanceRingSeries(){
-  if(!session.ringPrefix||session.ringLastNum==='')return;
-  session.ringLastNum=String(parseInt(session.ringLastNum)+1);
-  document.getElementById('ringLastNum').value=session.ringLastNum;persist();
+// Pairs of series that overlap but are given different sizes.
+function seriesClashes(list){
+  const out=[];
+  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+    const a=list[i],b=list[j];
+    if(a.prefix===b.prefix&&a.width===b.width&&a.size!==b.size&&a.start<=b.end&&b.start<=a.end)out.push(a.size+' '+seriesLabel(a)+' overlaps '+b.size+' '+seriesLabel(b));
+  }
+  return out;
+}
+// The ring size a species takes. Returns null when the species has no size set.
+function ringSizeInfo(species,age){
+  const e=RING_SIZES[String(species||'').toUpperCase()];if(!e)return null;
+  if(e.either)return{sizes:e.either,offer:false,note:e.note,label:e.either.join(' or '),who:''};
+  const pullus=String(age)==='1',size=pullus&&e.pul?e.pul:e.fg;
+  return{sizes:[size],offer:true,label:size,who:e.pul&&e.pul!==e.fg?(pullus?' (pullus)':' (full grown)'):''};
+}
+function ringSizeText(code){
+  const e=RING_SIZES[code];if(!e)return '';
+  if(e.either)return e.either.join('/')+' by sex';
+  return e.pul&&e.pul!==e.fg?e.fg+', pullus '+e.pul:e.fg;
+}
+// New rings typed in the other bird slots but not yet saved.
+function pendingRings(){
+  const out=[];
+  [1,2,3].forEach(n=>{if(n===activeRinger||n>slotCount)return;const d=ringerState[n]||{};if(d.ringType==='N'&&d.ringNo)out.push(String(d.ringNo).toUpperCase());});
+  return out;
+}
+// The next ring to offer for a ring size. The string in use is the one the most recent new ring of that size in this
+// session came from, so typing a ring from another string switches to it. The ring offered is the lowest number in that
+// string, from the first one used this session, that is not in a saved entry, the individuals table or another slot.
+// This does not depend on the order the slots are saved in, and retraps and edits never move it.
+function nextRingFor(size){
+  const sess=recordsForSession().filter(r=>r.ringType==='N'&&r.ringNo).sort((a,b)=>(a.id||0)-(b.id||0)).map(r=>r.ringNo.toUpperCase());
+  const pend=pendingRings(),cand=sess.concat(pend);
+  let cur=null;
+  cand.forEach(ring=>{const x=seriesFor(ring).find(y=>y.size===size);if(x)cur=x;});
+  if(!cur)return{none:true};
+  const inCur=v=>{const p=parseRing(v);return p&&p.prefix===cur.prefix&&p.width===cur.width&&p.num>=cur.start&&p.num<=cur.end?p.num:null;};
+  const mine=cand.map(inCur).filter(n=>n!==null),floor=Math.min.apply(null,mine);
+  const used=new Set(),add=v=>{const n=inCur(v);if(n!==null)used.add(n);};
+  records.forEach(r=>add(r.ringNo));importedIndividuals.forEach(i=>add(i.ringNo));pend.forEach(add);
+  for(let n=floor;n<=cur.end;n++)if(!used.has(n))return{series:cur,ring:fmtRing(cur.prefix,n,cur.width)};
+  return{series:cur,finished:true};
+}
+// Shown under Ring Number once the species and ring type N are chosen. The ring is only filled in when tapped.
+function updateNextRing(){
+  const btn=document.getElementById('nextRingBtn');if(!btn)return;
+  btn.className='next-ring';btn.textContent='';btn.dataset.ring='';
+  setFlag('ringhint','','');
+  const rs=ringSizeInfo($v('species'),$v('age'));
+  if(!rs||$v('ringType')!=='N')return;
+  if(!rs.offer){setFlag('ringhint',rs.note,'info');return;}
+  if(!ringSeries.length||$v('ringNo').trim())return;
+  const nx=nextRingFor(rs.sizes[0]);
+  if(nx.ring){btn.textContent='Next '+rs.label+' ring: '+nx.ring+' — tap to fill';btn.dataset.ring=nx.ring;btn.className='next-ring show';}
+  else if(nx.finished)setFlag('ringhint','The size '+rs.label+' string '+seriesLabel(nx.series)+' is finished. Type the first ring of the next string.','info');
+  else setFlag('ringhint','Size '+rs.label+' ring. Type the first ring of the string in use; the next ones will then be offered.','info');
+}
+function fillNextRing(){
+  const ring=document.getElementById('nextRingBtn').dataset.ring;if(!ring)return;
+  document.getElementById('ringNo').value=ring;runAllValidation();
+}
+
+// Ring series import and list (Data tab).
+function pickSeriesImport(){const f=document.getElementById('seriesFile');f.value='';f.click();}
+function parseSeriesFile(text){
+  const lines=String(text).replace(/^\uFEFF/,'').split(/\r?\n/);
+  const split=l=>(l.indexOf('\t')>=0?l.split('\t'):parseCSVRow(l)).map(c=>c.trim());
+  const hi=lines.findIndex(l=>l.trim());
+  if(hi<0)return{error:'The file appears to be empty.'};
+  const headers=split(lines[hi]).map(h=>h.toLowerCase().replace(/[^a-z0-9]/g,''));
+  const find=names=>{for(const v of names){const i=headers.indexOf(v);if(i>=0)return i;}return -1;};
+  const ci={size:find(['ringsize','size']),start:find(['seriesstart','start']),end:find(['seriesend','end'])};
+  const missing=[['size','ring_size'],['start','series_start'],['end','series_end']].filter(x=>ci[x[0]]<0).map(x=>x[1]);
+  if(missing.length)return{error:'Could not find the column'+(missing.length>1?'s':'')+' '+missing.join(', ')+'. The first row must name the columns ring_size, series_start and series_end.'};
+  const series=[],refused=[],seen=new Set();let duplicates=0;
+  for(let i=hi+1;i<lines.length;i++){
+    if(!lines[i].trim())continue;
+    const c=split(lines[i]),vals=[c[ci.size],c[ci.start],c[ci.end]],res=makeSeries(vals[0],vals[1],vals[2]);
+    if(res.error){refused.push('Row '+(i+1)+' ('+vals.map(v=>v||'blank').join(', ')+'): '+res.error);continue;}
+    const k=seriesKey(res.series);
+    if(seen.has(k)){duplicates++;continue;}
+    seen.add(k);series.push(res.series);
+  }
+  return{series,refused,duplicates};
+}
+function importSeriesFile(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const res=parseSeriesFile(e.target.result);event.target.value='';
+    if(res.error){showNotice('Import failed',res.error+'\n\nNothing was changed.');return;}
+    if(!res.series.length){showNotice('Import failed','No ring series could be read from '+file.name+'.'+(res.refused.length?'\n\nRows refused:\n'+res.refused.join('\n'):'')+'\n\nNothing was changed.');return;}
+    const before=ringSeries.length,stamp=Date.now();
+    res.series.forEach((x,i)=>{x.id='rs'+stamp+'_'+i;});
+    ringSeries=res.series;ringSeriesMeta={file:file.name,when:new Date().toISOString()};seriesEditId=null;
+    const ok=persist();renderDataTab();runAllValidation();
+    const sizes=[...new Set(ringSeries.map(x=>x.size))].sort(),clashes=seriesClashes(ringSeries),lines=[];
+    lines.push(nSeries(ringSeries.length)+' imported from '+file.name+', in sizes '+sizes.join(', ')+'.');
+    lines.push(before?'This replaced the '+nSeries(before)+' stored before.':'No ring series were stored before.');
+    lines.push('Repeated rows left out: '+(res.duplicates||'none')+'.');
+    lines.push(res.refused.length?'Rows refused ('+res.refused.length+'):\n'+res.refused.join('\n'):'Rows refused: none.');
+    if(clashes.length)lines.push('Check these: series that overlap but have different sizes:\n'+clashes.join('\n'));
+    if(!ok)lines.push('WARNING: the ring series could not be saved to browser storage, so they will be lost when the app is closed.');
+    showNotice(ok?'Import complete':'Import not saved',lines.join('\n\n'));
+  };
+  reader.readAsText(file);
+}
+function toggleSeries(){seriesShown=!seriesShown;seriesEditId=null;renderSeries();}
+function renderSeries(){
+  const st=document.getElementById('seriesStatus'),m=ringSeriesMeta||{};
+  if(!ringSeries.length){st.textContent='No ring series stored yet. Ring series checks and the next ring offer are off until a file is imported or a series is added.';st.className='data-status st-info';}
+  else{st.textContent='✓ '+nSeries(ringSeries.length)+' stored'+(m.when?', imported on '+m.when.slice(0,10)+(m.file?' from '+m.file:''):'')+(m.edited?'; changed on this device since':'')+'.';st.className='data-status st-ok';}
+  document.getElementById('seriesToggleBtn').textContent=(seriesShown?'Hide':'Show')+' ring series ('+ringSeries.length+')';
+  const el=document.getElementById('seriesList');el.innerHTML='';
+  el.style.display=seriesShown?'':'none';
+  if(!seriesShown)return;
+  const mk=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
+  const form=(x)=>{
+    const wrap=mk('div','card');wrap.style.margin='0';
+    const grid=mk('div','form-grid cols3');
+    [['se-size','Ring size',x?x.size:'','A'],['se-start','Series start',x?fmtRing(x.prefix,x.start,x.width):'','BLK5601'],['se-end','Series end',x?fmtRing(x.prefix,x.end,x.width):'','BLK5700']].forEach(f=>{
+      const fd=mk('div','field'),lb=mk('label','',f[1]),inp=mk('input');
+      inp.type='text';inp.id=f[0];inp.value=f[2];inp.placeholder=f[3];inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','characters');
+      inp.oninput=()=>{inp.value=inp.value.toUpperCase();};
+      fd.appendChild(lb);fd.appendChild(inp);grid.appendChild(fd);
+    });
+    const row=mk('div','btn-row');row.style.marginTop='8px';
+    const c=mk('button','btn btn-secondary','Cancel');c.type='button';c.onclick=()=>{seriesEditId=null;renderSeries();};
+    const sv=mk('button','btn btn-primary',x?'Save series':'Add series');sv.type='button';sv.onclick=saveSeriesEdit;
+    row.appendChild(c);row.appendChild(sv);wrap.appendChild(grid);wrap.appendChild(row);return wrap;
+  };
+  if(seriesEditId==='new')el.appendChild(form(null));
+  else{const add=mk('button','btn btn-secondary','＋ Add a ring series');add.type='button';add.onclick=()=>{seriesEditId='new';renderSeries();};el.appendChild(add);}
+  if(!ringSeries.length){el.appendChild(mk('p','data-note','No ring series stored.'));return;}
+  [...ringSeries].sort((a,b)=>(a.size+' '+a.prefix).localeCompare(b.size+' '+b.prefix)||a.start-b.start).forEach(x=>{
+    if(seriesEditId===x.id){el.appendChild(form(x));return;}
+    const row=mk('div','session-row'),txt=mk('div','series-text');
+    txt.appendChild(mk('b','',x.size));txt.appendChild(document.createTextNode(seriesLabel(x)+' · '+plural(x.end-x.start+1,'ring')));
+    const ed=mk('button','session-remove','Edit');ed.type='button';ed.onclick=()=>{seriesEditId=x.id;renderSeries();};
+    const del=mk('button','session-remove','Delete');del.type='button';del.onclick=()=>askDeleteSeries(x.id);
+    row.appendChild(txt);row.appendChild(ed);row.appendChild(del);el.appendChild(row);
+  });
+}
+function saveSeriesEdit(){
+  const res=makeSeries($v('se-size'),$v('se-start'),$v('se-end'));
+  if(res.error){showNotice('Ring series not saved','This series cannot be saved: '+res.error+'.');return;}
+  const isNew=seriesEditId==='new',key=seriesKey(res.series);
+  if(ringSeries.some(x=>x.id!==seriesEditId&&seriesKey(x)===key)){showNotice('Ring series not saved','That series is already stored.');return;}
+  if(isNew){res.series.id='rs'+Date.now()+'_e';ringSeries.push(res.series);}
+  else{const i=ringSeries.findIndex(x=>x.id===seriesEditId);if(i<0)return;res.series.id=seriesEditId;ringSeries[i]=res.series;}
+  ringSeriesMeta={...(ringSeriesMeta||{}),edited:true};seriesEditId=null;
+  const ok=persist();renderDataTab();runAllValidation();
+  const clash=seriesClashes(ringSeries).filter(c=>c.indexOf(seriesLabel(res.series))>=0);
+  if(!ok)showNotice('Not saved','The ring series could not be saved to browser storage.');
+  else if(clash.length)showNotice('Ring series saved','Saved, but check this: series that overlap but have different sizes:\n'+clash.join('\n'));
+}
+function askDeleteSeries(id){
+  const x=ringSeries.find(y=>y.id===id);if(!x)return;
+  showDanger('Delete ring series','Delete the size '+x.size+' series '+seriesLabel(x)+'?\n\nRings in it will no longer be recognised as yours. Entry records are not changed.','Delete series',false,()=>{
+    ringSeries=ringSeries.filter(y=>y.id!==id);ringSeriesMeta={...(ringSeriesMeta||{}),edited:true};seriesEditId=null;
+    const ok=persist();renderDataTab();runAllValidation();
+    if(!ok)showNotice('Not saved','The change could not be saved to browser storage.');
+  });
 }
 
 function recordsForSession(){return records.filter(r=>r.sessionId===session.id);}
@@ -1484,7 +1696,7 @@ function trySaveEdit(){
   if(warns.length){showConfirm('⚠ Warnings',warns.map(i=>i.msg).join('\n\n')+'\n\nSave changes anyway?',()=>applyEdit(v.d,v.issues));return;}
   applyEdit(v.d,v.issues);
 }
-// Overwrites the stored entry in place. Its id, session, date, time and slot are kept, and the ring series is not advanced.
+// Overwrites the stored entry in place. Its id, session, date, time and slot are kept.
 function applyEdit(d,issues){
   const r=records.find(rec=>rec.id===editingId);if(!r)return;
   const oldRing=r.ringNo;
@@ -1623,7 +1835,7 @@ function addSpecies(){
 function renderSpeciesRef(){
   const el=document.getElementById('speciesRefList');const keys=Object.keys(speciesDB).sort();
   if(!keys.length){el.innerHTML='<div style="color:var(--text3);font-size:13px">None loaded</div>';return;}
-  el.innerHTML=keys.map(k=>{const s=speciesDB[k];return '<div class="species-row"><span style="font-weight:700;color:var(--accent);min-width:56px">'+k+'</span><span style="color:var(--text2);font-size:12px;flex:1">'+(s.name||'')+'</span><span style="font-size:11px;color:var(--text3)">W:'+(s.wingMin||'?')+'–'+(s.wingMax||'?')+' Wt:'+(s.wtMin||'?')+'–'+(s.wtMax||'?')+'</span></div>';}).join('');
+  el.innerHTML=keys.map(k=>{const s=speciesDB[k];return '<div class="species-row"><span style="font-weight:700;color:var(--accent);min-width:56px">'+k+'</span><span style="color:var(--text2);font-size:12px;flex:1">'+(s.name||'')+'</span><span style="font-size:11px;color:var(--text3)">W:'+(s.wingMin||'?')+'–'+(s.wingMax||'?')+' Wt:'+(s.wtMin||'?')+'–'+(s.wtMax||'?')+(ringSizeText(k)?' Ring:'+ringSizeText(k):'')+'</span></div>';}).join('');
 }
 
 function updateStats(){
@@ -1685,7 +1897,7 @@ function closeNotice(){document.getElementById('noticeModal').classList.remove('
 // ═══ DATA TAB ═══
 let individualsShown=false,dangerYesCb=null,dangerNeedsType=false,dangerTimer=null;
 const IMPORT_WARNING='Do not delete entries or sessions until an updated individuals table has been imported. Deleted entries are no longer used for retrap checks.';
-function sessionHasDetails(x){return !!(x&&(x.site||x.trappingMethod||x.ringPrefix||x.ringLastNum));}
+function sessionHasDetails(x){return !!(x&&(x.site||x.trappingMethod));}
 function storedSessionIds(){
   const ids=new Set();
   Object.values(sessions).forEach(x=>{if(sessionHasDetails(x))ids.add(x.id);});
@@ -1708,12 +1920,12 @@ function renderDataSummary(){
   const box=(n,l)=>'<div class="stat-box"><div class="stat-num">'+n+'</div><div class="stat-lbl">'+l+'</div></div>';
   document.getElementById('dataSummary').innerHTML=box(storedSessionIds().length,'Sessions')+box(records.length,'Entry records')+box(importedIndividuals.length,'Imported individuals')+box(Object.keys(getIndividuals()).length,'Individuals known');
   const range=!dates.length?'no data stored':dates.length===1?dates[0]:dates[0]+' to '+dates[dates.length-1];
-  document.getElementById('dataSummaryLines').innerHTML='<div><b>Date range:</b> '+range+'</div><div><b>Reference data:</b> '+plural(importedIndividuals.length,'imported individual')+', '+Object.keys(speciesDB).length+' species, '+plural(ringers.length,'ringer')+'</div><div><b>Storage used:</b> '+storageUsedText()+'</div>';
+  document.getElementById('dataSummaryLines').innerHTML='<div><b>Date range:</b> '+range+'</div><div><b>Reference data:</b> '+plural(importedIndividuals.length,'imported individual')+', '+nSeries(ringSeries.length)+', '+Object.keys(speciesDB).length+' species, '+plural(ringers.length,'ringer')+'</div><div><b>Storage used:</b> '+storageUsedText()+'</div>';
 }
 function renderDataTab(){
   renderDataSummary();updateImportStatus();
   document.getElementById('indToggleBtn').textContent=(individualsShown?'Hide':'Show')+' individuals ('+Object.keys(getIndividuals()).length+')';
-  renderIndividuals();
+  renderIndividuals();renderSeries();
 }
 function toggleIndividuals(){individualsShown=!individualsShown;renderDataTab();}
 function setDangerStatus(msg,ok){const el=document.getElementById('dangerStatus');el.textContent=withSym(msg,ok?'ok':'err');el.className='data-status '+(ok?'st-ok':'st-err');}
@@ -1753,7 +1965,7 @@ function wipeSessions(){
   sessions={};session=blankSession(today());ringerState={1:{},2:{},3:{}};
   clearFormFields();stampDateTime();
 }
-function wipeReference(){importedIndividuals=[];importMeta={};ringers=[];speciesDB={};DEFAULT_SPECIES.forEach(sp=>{speciesDB[sp.code]=sp;});}
+function wipeReference(){importedIndividuals=[];importMeta={};ringSeries=[];ringSeriesMeta={};seriesEditId=null;ringers=[];speciesDB={};DEFAULT_SPECIES.forEach(sp=>{speciesDB[sp.code]=sp;});}
 function askClearEntries(){
   if(!records.length){setDangerStatus('There are no entry records to clear.',true);return;}
   const n=records.length,ns=new Set(records.map(r=>r.sessionId)).size;
@@ -1763,15 +1975,15 @@ function askClearSessions(){
   if(records.length){setDangerStatus('Clear Session Records is blocked: '+plural(records.length,'entry record')+' still belong to stored sessions. Clear Entry Records first.',false);return;}
   const n=storedSessionIds().length;
   if(!n){setDangerStatus('There are no session records to clear.',true);return;}
-  showDanger('Clear Session Records','This will permanently delete '+plural(n,'session record')+' (site, date, trapping method and ring series shortcut).\n\nReference data will be kept. A blank session for today will be started.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete sessions',false,()=>{wipeSessions();finishDanger('Cleared '+plural(n,'session record')+'.');});
+  showDanger('Clear Session Records','This will permanently delete '+plural(n,'session record')+' (site, date and trapping method).\n\nReference data will be kept. You will need to start a new session before entering birds.\n\n'+IMPORT_WARNING+'\n\nThis cannot be undone.','Delete sessions',false,()=>{wipeSessions();finishDanger('Cleared '+plural(n,'session record')+'.');});
 }
 function askClearReference(){
-  const ni=importedIndividuals.length,nr=ringers.length;
-  showDanger('Clear Reference Data','This will permanently delete '+plural(ni,'imported individual')+' and '+plural(nr,'ringer')+', and return the species reference list to its defaults (any species you added or edited will be lost).\n\nEntry records and session records will be kept.\n\nThis cannot be undone.','Delete reference data',false,()=>{wipeReference();finishDanger('Cleared reference data: '+plural(ni,'imported individual')+' and '+plural(nr,'ringer')+' removed, species list returned to defaults.');});
+  const ni=importedIndividuals.length,nr=ringers.length,nrs=ringSeries.length;
+  showDanger('Clear Reference Data','This will permanently delete '+plural(ni,'imported individual')+', '+nSeries(nrs)+' and '+plural(nr,'ringer')+', and return the species reference list to its defaults (any species you added or edited will be lost).\n\nEntry records and session records will be kept.\n\nThis cannot be undone.','Delete reference data',false,()=>{wipeReference();finishDanger('Cleared reference data: '+plural(ni,'imported individual')+', '+nSeries(nrs)+' and '+plural(nr,'ringer')+' removed, species list returned to defaults.');});
 }
 function askResetAll(){
   const n=records.length,ns=storedSessionIds().length;
-  showDanger('Reset All','This will permanently delete EVERYTHING stored on this device:\n\n• '+plural(n,'entry record')+'\n• '+plural(ns,'session record')+'\n• all reference data ('+plural(importedIndividuals.length,'imported individual')+', '+plural(ringers.length,'ringer')+', species edits)\n\n'+IMPORT_WARNING+'\n\nThis is irreversible.','Reset everything',true,()=>{wipeEntries();wipeSessions();wipeReference();finishDanger('Reset complete. All entry records, session records and reference data were deleted.');});
+  showDanger('Reset All','This will permanently delete EVERYTHING stored on this device:\n\n• '+plural(n,'entry record')+'\n• '+plural(ns,'session record')+'\n• all reference data ('+plural(importedIndividuals.length,'imported individual')+', '+nSeries(ringSeries.length)+', '+plural(ringers.length,'ringer')+', species edits)\n\n'+IMPORT_WARNING+'\n\nThis is irreversible.','Reset everything',true,()=>{wipeEntries();wipeSessions();wipeReference();finishDanger('Reset complete. All entry records, session records and reference data were deleted.');});
 }
 
 // ═══ THEME ═══

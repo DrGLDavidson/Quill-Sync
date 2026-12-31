@@ -2,6 +2,39 @@
 
 All notable changes to Quill Sync are documented here.
 
+## [Unreleased] - 2026-12-31 (ring series management)
+
+Closes #2.
+
+### Added
+
+- Ring series import on the Data tab: a CSV or tab-separated file with the columns `ring_size`, `series_start` and `series_end`, holding current and used-up strings together. Each import replaces the series stored before, and a report lists the series imported, repeated rows left out, rows refused with the reason, and any series that overlap with different sizes.
+- A ring series list on the Data tab, hidden by default, where a series can be added, edited or deleted on the device.
+- A ring size for each species, for full-grown birds and for pulli (age code 1 only). The sizes are built into the app (`RING_SIZES`) and are shown in the Species Reference list. Sparrowhawk takes D or E depending on sex: either is accepted and a reminder is shown.
+- Ring size check for ring types N and R: an error when the ring belongs to a series of a size the species does not take.
+- A warning for ring type N when the ring is not in any stored series, and for ring type R when the ring is in neither the individuals table nor any stored series.
+- Next ring offer on the Entry tab: once the species and ring type N are entered, the next ring of the right size is shown under the Ring Number field to tap. It follows the string in use for each size from the first new ring of that size in the session, and offers the lowest number not in a saved entry, the individuals table or another bird slot, so it stays correct when slots are saved out of order.
+
+### Changed
+
+- Ring series are Reference Data, shared across sessions, and are removed by Clear Reference Data and Reset All. They are no longer part of a session record.
+- Under each field, an error is now shown in preference to a warning when both apply.
+- The Clear Session Records message now says that a new session must be started before entering birds. It previously said a blank session for today would be started.
+
+### Removed
+
+- The Ring Series Shortcut card on the Session tab (one prefix and one last number per session) and the Fill Next Ring Now button.
+
+### Fixed
+
+- The ring series no longer advances on every save. Previously it moved on after any saved entry, including ring type R and rings from a different series.
+
+### Notes
+
+- Ring series checks and the next ring offer are off until at least one ring series is stored.
+- A prefix and last number saved with a session by an earlier version are ignored.
+- Nothing is carried over between sessions: a new session asks for the first ring of each size again.
+
 ## [Unreleased] - 2026-12-30 (sessions: fixed site, date and trapping method)
 
 ### Added

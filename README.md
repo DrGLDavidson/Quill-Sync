@@ -20,6 +20,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 - [Tabs and Data Types](#tabs-and-data-types)
 - [Session Statistics](#session-statistics)
 - [Individuals Database](#individuals-database)
+- [Ring Series](#ring-series)
 - [Data Tab and Danger Zone](#data-tab-and-danger-zone)
 - [Species Reference](#species-reference)
 - [Age Code Logic](#age-code-logic)
@@ -43,7 +44,7 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 - **Bird slots (R1, R2 and an optional R3)** — up to three in-progress entries at once, toggled from a bar below the tabs on the Entry tab; each bird's data is held while the scribe switches between them
 - **Edit saved entries** — correct a saved entry from the Records tab; the entry is overwritten in place and re-checked
 - **Required fields** — Save stays greyed out until the required fields are complete, and lists what is still needed
-- **Ring series shortcut** — set a prefix and last number used; the app auto-increments on each save
+- **Ring series** — import the ring series you hold; each ring is checked against them and against the ring size for the species, and the next ring is offered for a new bird
 - **Offline-first** — no internet connection required after first load; all data stored in browser localStorage
 - **CSV export** — one tap exports all session records to a UTF-8 CSV with BOM, compatible with Excel, R, and Python
 - **Dark and daylight themes** — the default dark theme, plus a high-contrast daylight theme (dark text on light surfaces) for bright conditions. Tap the ☀ / ☾ button in the header to switch; the choice is remembered on the device. Large tap targets, glove-mode friendly
@@ -57,9 +58,10 @@ Quill Sync is a browser-based field data entry application for bird ringing and 
 2. **Copy it to your tablet** (via USB, email, cloud sync, or any file transfer method)
 3. **Open it in Chrome or Safari** — tap the file in your file manager, or open your browser and navigate to the file
 4. **Optional: add to home screen** — in Chrome tap ⋮ → *Add to Home screen*; in Safari tap Share → *Add to Home Screen*. This gives a full-screen, app-like experience
-5. **Start your session** — tap the Session tab, tap **＋ New Session**, choose your site name, date and method, and tap **Create session**; add your ringers; set your ring series prefix and last number
+5. **Start your session** — tap the Session tab, tap **＋ New Session**, choose your site name, date and method, and tap **Create session**; add your ringers
 6. **Import your individuals database** (if you have one) — see [Individuals Database](#individuals-database)
-7. **Start entering birds** on the Entry tab
+7. **Import your ring series** (if you have a list) — see [Ring Series](#ring-series)
+8. **Start entering birds** on the Entry tab
 
 > **Internet is only needed on first open** if you want the PIT tag barcode scanner to work (it loads the ZXing scanning library from a CDN). After that first load, the scanner is cached and the app runs fully offline. If you never need scanning, the app is offline from the start.
 
@@ -93,7 +95,6 @@ Also on the Session tab:
 | Card | What to do |
 |---|---|
 | Ringers Today | Add each ringer's initials and name |
-| Ring Series Shortcut | Enter the prefix and last number used, then tap **Save ring series**. It is kept with the current session |
 
 The Entry tab shows the current session's site, method and date on a line above the form, and the header shows them too. The Entry tab uses separate Date and Time fields: the date is the session date, and the time comes from the device's local clock. Both work without an internet connection.
 
@@ -105,7 +106,7 @@ Fields appear in the order a ringer typically processes a bird:
 2. **Date / Time** — auto-stamped when the form opens; read-only
 3. **Species code** — e.g. `ROBIN`, `BLUTI`, `GRETI` — validated live against the species reference list
 4. **Ring Type** — N, R, X, C or T (the meanings are shown in the app); starts blank and must be chosen
-5. **Ring Number** — auto-capitalised; validated against individuals database
+5. **Ring Number** — auto-capitalised; validated against the individuals database and the imported ring series. For a new ring (N), once the species is entered the next ring is offered underneath to tap; see [Ring Series](#ring-series)
 6. **PIT Tag** — scan with the camera 📷 button or type manually; auto-capitalised
 7. **PIT Type** — N (new tag), R (retrap with existing tag), **Missed** (the tag was not read or fitted) or **Could not tag** (tagging was not possible). Choosing Missed or Could not tag fills the PIT Tag field with the same words
 8. **Age** — BTO EURING codes 0, 1, 2, 3, 3J, 4, 5 and 6; see [Age Code Logic](#age-code-logic)
@@ -169,6 +170,11 @@ All validation runs live on every keystroke. The following checks are performed:
 | 9 | PIT tag mismatch on retrap | ⛔ Error | Entered PIT tag differs from tag recorded in individuals database; dedicated "Replace PIT tag" flow available |
 | 10 | Conflict on record | ⚠ Warning | The imported individuals table marks this bird with a sex or species conflict; the conflict details are shown |
 | 11 | Seasonal age warnings | ⚠ Warning | An age not used, or needing a moult check, at that time of year: 4 from January to August, 5 from July to December, 6 from June to December. See [Seasonal warnings](#seasonal-warnings) |
+| 12 | Ring size mismatch | ⛔ Error | Ring type N or R, and the ring belongs to an imported series of a size the species does not take |
+| 13 | New ring not in any series | ⚠ Warning | Ring type N but the ring number is not in any imported ring series |
+| 14 | Ring type R not in individuals or any series | ⚠ Warning | Ring type R, and the ring number is in neither the individuals database nor any imported ring series: check for a typo. Replaces the wording of check 5 |
+
+Checks 12 to 14 run only once at least one ring series is stored, and only for ring types N and R.
 
 ---
 
@@ -209,16 +215,16 @@ The app has four tabs, in this order:
 |---|---|
 | Entry | Entering birds. The R1 / R2 / R3 toggle bar appears here only |
 | Records | The entry records for the **selected session only**. A heading shows the session ID and record count |
-| Session | The current session, the list of stored sessions, ringers, ring series shortcut, statistics (including Same Day Retraps) and species reference |
-| Data | Everything stored on the device across **all sessions**: data summary, individuals import, and the Danger Zone |
+| Session | The current session, the list of stored sessions, ringers, statistics (including Same Day Retraps) and species reference |
+| Data | Everything stored on the device across **all sessions**: data summary, individuals import, ring series, and the Danger Zone |
 
 Quill Sync stores three types of data, and uses these names throughout the app:
 
 | Type | Definition |
 |---|---|
 | **Entry Records** | One per bird processed: species, ring number, age, sex, biometrics, PIT tag and comment. Each belongs to one session |
-| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date, method and ring series shortcut. A session groups its entry records |
-| **Reference Data** | Shared across all sessions: imported individuals, the species reference list and the ringer list |
+| **Session Records** | One per site visit (`Session_YYYY-MM-DD_Site`): site name, date and method. A session groups its entry records |
+| **Reference Data** | Shared across all sessions: imported individuals, ring series, the species reference list and the ringer list |
 
 ---
 
@@ -288,6 +294,64 @@ Import an updated individuals table before a session starts, not partway through
 
 ---
 
+## Ring Series
+
+Rings are issued in strings, and there is no fixed ring format per species, so Quill Sync works from the list of ring series you hold. It uses the list for three things: to check that a ring number is one of yours, to check that the ring is the right size for the species, and to offer the next ring for a new bird.
+
+All of this is switched off until at least one ring series is stored.
+
+### Importing ring series
+
+On the **Data tab**, tap **Import ring series** and choose a CSV or tab-separated file with these three columns:
+
+| Column | Contents |
+|---|---|
+| `ring_size` | The ring size label, for example AA, A, B, CC, C, D, D2, E, FC or SO. Any label is accepted and is converted to capitals |
+| `series_start` | The first ring of the series, for example `BLK5601` |
+| `series_end` | The last ring of the series, for example `BLK5700` |
+
+Put current strings and used-up strings in the same file. Used-up strings are what allow a ring of type R to be recognised as one of yours.
+
+**Each import replaces the ring series stored before.** After an import a report shows how many series were imported, which sizes they cover, how many repeated rows were left out, and any rows that were refused, with the reason. A row is refused when the size is blank, when the start or end is not letters followed by numbers, when the start and end have different letters or a different number of digits, or when the end comes before the start. The report also lists any series that overlap each other but have different sizes.
+
+A ring belongs to a series when its letters are the same, it has the same number of digits, and its number falls between the start and the end.
+
+### Viewing and editing
+
+Tap **Show ring series** on the Data tab to list the stored series (hidden by default). Each row has **Edit** and **Delete**, and **＋ Add a ring series** adds one by hand. The same rules apply as for an import. Ring series are part of the Reference Data, so **Clear Reference Data** removes them.
+
+### Ring size per species
+
+Each species has one ring size for full-grown birds and one for pulli (age code 1 only). For many species the two are the same.
+
+> **These sizes are currently built into the app** (the `RING_SIZES` list in `quillsync.html`) and reflect the population the app was written for. They cannot be changed on the device. Some species can take a second ring size; if that applies to your population, or you use different sizes, edit the list in the file. A species with no size in the list gets no size check and no next ring offer.
+
+Sparrowhawk is the one exception to one size per age class: it takes D for males and E for females. Either size is accepted, a reminder is shown under the Ring Number field, and no next ring is offered.
+
+### Checks
+
+These apply to ring types N and R only:
+
+| Situation | Flag |
+|---|---|
+| The ring belongs to a series of a size the species does not take | ⛔ Error, naming the series and the size expected. The size expected follows the age: the pullus size when the age is 1, otherwise the full-grown size, so the flag updates if the age is entered after the ring |
+| Ring type N, and the ring is not in any stored series | ⚠ Warning |
+| Ring type R, and the ring is in neither the individuals database nor any stored series | ⚠ Warning to check for a typo. It may also be a bird ringed by another group |
+
+A ring of type R that is in the individuals database raises no ring series warning. Like all flags, these are advisory.
+
+### Next ring
+
+Once the species and ring type N have been entered, and while the Ring Number field is empty, the app shows the next ring under the field, for example "Next A ring: BLK5652 — tap to fill". Nothing is filled in until it is tapped, so the number can be checked against the ring itself first.
+
+- **Which string.** For each ring size, the app follows the string that the most recent new ring of that size in the current session came from. Before any new ring of that size has been entered, it shows the size and asks for the first ring to be typed. Typing a ring from a different string of the same size switches to that string.
+- **Which number.** The lowest number in that string, from the first one used in the session, that is not already in a saved entry, in the individuals database, or sitting unsaved in another bird slot. This means the offer stays correct when R1, R2 and R3 are saved in a different order from the one the rings were taken in.
+- **What never changes it.** Entries of any ring type other than N, and edits made on the Records tab.
+- **Between sessions.** Nothing is carried over. A new session starts by asking for the first ring of each size again.
+- **End of a string.** When every ring in the string has been used, the app says so and asks for the first ring of the next string.
+
+---
+
 ## Data Tab and Danger Zone
 
 The **Data tab** shows everything stored on the device, across all sessions.
@@ -298,7 +362,7 @@ The **Data tab** shows everything stored on the device, across all sessions.
 - Total number of entry records
 - Imported individuals and total individuals known
 - Date range of stored data
-- Reference data counts (imported individuals, species, ringers)
+- Reference data counts (imported individuals, ring series, species, ringers)
 - Approximate browser storage used
 
 ### Danger Zone
@@ -311,10 +375,10 @@ All destructive actions that affect every session live in the Danger Zone at the
 |---|---|---|
 | Clear Entry Records | Every entry record in all sessions | Session records, reference data |
 | Clear Session Records | Every session record. Blocked while any entry records remain, so clear entry records first | Reference data |
-| Clear Reference Data | Imported individuals and the ringer list; the species reference list returns to its defaults | Entry records, session records |
+| Clear Reference Data | Imported individuals, ring series and the ringer list; the species reference list returns to its defaults | Entry records, session records |
 | Reset All | Entry records, session records and reference data. You must type `RESET` to confirm | Nothing |
 
-After session records are cleared, a blank session for today's date is started.
+After session records are cleared, start a new session before entering birds.
 
 ### Editing an entry
 
@@ -325,7 +389,7 @@ Tap an entry on the Records tab, then **Edit**. The entry's fields open for edit
 - **Save changes** overwrites the stored entry. No extra copy is kept and nothing is added to the export to mark it as edited. A backup of the corrected entry is downloaded as `entry_edit_YYYY-MM-DD-HH-MM-SS.csv`.
 - **Cancel edit** discards the changes and returns to the entry's details.
 - After an edit or a delete, the other stored entries for the same ring are re-checked and their status symbols updated. For example, if a same-day re-encounter was flagged with a sex mismatch because the first entry was wrong, correcting the first entry clears the flag on the second.
-- The ring series is not advanced by an edit.
+- The ring series checks apply to an edited entry in the same way. No next ring is offered while editing.
 
 ### Deleting from the Records tab
 
@@ -343,6 +407,8 @@ Quill Sync ships with biometric ranges for 53 common British species, mostly pas
 To load the defaults, go to **Session → Species Reference → Load Defaults**.
 
 You can add or edit species at any time using the form on the Session tab. Custom species are stored locally and persist across sessions.
+
+The ring size for each species is listed beside its ranges. Ring sizes are built into the app and cannot be edited on the device; see [Ring Series](#ring-series).
 
 ### Default species included
 
@@ -492,12 +558,12 @@ Quill Sync is designed to work without internet access in the field. All data is
 ## Technical Notes
 
 - **No server, no database, no accounts** — Quill Sync is a single static HTML file
-- **Storage:** browser `localStorage`, scoped to the file's origin. Sessions are stored under `qs_sessions` using keys such as `Session_2026-09-27_siteA`; records are stored under `qs_records` with a matching `sessionId`. Data saved by earlier versions (sessions keyed by date only) is converted automatically on first load, using each entry's own date and site. Approximately 5MB limit — sufficient for thousands of records per session
+- **Storage:** browser `localStorage`, scoped to the file's origin. Ring series are stored under `qs_ring_series`. Sessions are stored under `qs_sessions` using keys such as `Session_2026-09-27_siteA`; records are stored under `qs_records` with a matching `sessionId`. Data saved by earlier versions (sessions keyed by date only) is converted automatically on first load, using each entry's own date and site. Approximately 5MB limit — sufficient for thousands of records per session
 - **Compatibility:** tested in Chrome (Android and desktop) and Safari (iOS). Any modern browser from 2020 onwards should work
 - **Data persistence:** sessions and records survive browser restarts but will be lost if you clear browser site data. Export your CSV at the end of every session
 - **Multiple devices:** data does not sync between devices. Each device maintains its own independent record store. If two scribes are working on separate tablets, export and merge CSVs afterwards
 - **ZXing barcode library:** loaded from `cdnjs.cloudflare.com` on first use. Version pinned to 0.21.3 for stability
-- **File size:** approximately 210KB including the embedded logo
+- **File size:** approximately 230KB including the embedded logo
 
 ---
 
